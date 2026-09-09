@@ -30,33 +30,59 @@ public class Player extends GameObject {
         this.score = 0;
     }
 
+    public int getHp() {
+        return hp;
+    }
+
+    public void setHp(int hp) {
+        this.hp = Math.max(0, hp);
+    }
+
+    public string getName() {
+        return name;
+    }
+
+    public void setName(string name) {
+        this.name = name;
+    }
+
+    public int getPower() {
+        return power;
+    }
+
+    public void setPower(int power) {
+        this.power = power;
+    }
+
+    public int getSpellCards() {
+        return spellCards;
+    }
+
+    public void setSpellCards(int spellCards) {
+        this.spellCards = spellCards;
+    }
+
+    public long getScore() {
+        return score;
+    }
+
     // Method takeDamage dengan damage sebagai parameter
     public void takeDamage(int damage) {
-        // 1. Kurangi hp sebesar nilai damage
-        this.hp -= damage;
+        setHp(getHp() - damage);
 
-        // 2. HP tidak boleh bernilai negatif
-        if (this.hp < 0) {
-            this.hp = 0;
-        }
-
-        // 3 & 4. Cek sisa HP
         if (this.hp > 0) {
             System.out.println(this.name + " took " + damage + " damage! Remaining HP: " + this.hp);
-        } else {
+        }
+
+        if (this.hp == 0) {
             System.out.println(this.name + " is defeated.");
         }
     }
 
     // Method shoot
     public void shoot(Enemy target) {
-        // 1. Buat int damage = power + 10
-        int damage = this.power + 10;
-
-        // 2. Tampilkan informasi penembakan
-        System.out.println(this.name + " shoots " + target.name + " dealing " + damage + " DMG!");
-
-        // 3. Panggil takeDamage milik Enemy
+        int damage = 10 + getPower();
+        System.out.println(getName() + " shoots " + target.getName() + " dealing " + damage + " DMG!");
         target.takeDamage(damage);
     }
 
@@ -69,6 +95,15 @@ public class Player extends GameObject {
     public void addScore(long points) {
         if (points > 0) {
             this.score += points;
+            System.out.println(getName() + " gained " + points + " pts! Total Score: " + this.score);
         }
     }
+
+    public void collectItem(Item item) {
+        System.out.println(getName() + " collected " + item.getItemType() + "!");
+        if (item.getScoreValue() > 0) {
+            addScore(item.getScoreValue());
+        }
+    }
+
 }

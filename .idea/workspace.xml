@@ -5,10 +5,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b4fee261-19a1-4cbd-894e-5a72ae047957" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Fairy.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Enemy.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Enemy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Item.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Item.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Test.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Test.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

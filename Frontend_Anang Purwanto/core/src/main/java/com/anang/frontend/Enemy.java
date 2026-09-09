@@ -27,25 +27,47 @@ public class Enemy extends GameObject {
         this.scoreValue = scoreValue;
     }
 
+    public string getName() {
+        return name;
+    }
+
+    public void setName(string name) {
+        this.name = name;
+    }
+
+    public int getMaxHp() {
+        return maxHp;
+    }
+
+    public void setMaxHp(int maxHp) {
+        this.maxHp = Math.max(0, hp);
+    }
+
+    public int getScoreValue() {
+        return scoreValue;
+    }
+
+    public void setScoreValue(long scoreValue) {
+        this.scoreValue = scoreValue;
+    }
+
     // Method takeDamage yang mengembalikan boolean (Soal 10)
     public boolean takeDamage(int damage) {
         // Jika sudah mati sebelum dipanggil, kembalikan false
-        if (this.hp <= 0) {
+        setHp(getHp() - damage);
+
+        if (this.hp < 0) {
             return false;
         }
 
-        // Kurangi HP
-        this.hp -= damage;
-
-        // Cek jika HP menjadi 0 atau kurang (baru saja kalah)
-        if (this.hp <= 0) {
-            this.hp = 0;
-            System.out.println(this.name + " is defeated.");
-            return true; // Enemy baru saja mati di hit ini
+        if (this.hp > 0) {
+            System.out.println(this.name + " took " + damage + " damage! Remaining HP: " + this.hp);
         }
 
-        System.out.println(this.name + " took " + damage + " damage! Remaining HP: " + this.hp);
-        return false; // Enemy masih hidup
+        if (this.hp == 0) {
+            System.out.println(this.name + " is defeated.");
+            return true;
+        }
     }
 
     // Method attack

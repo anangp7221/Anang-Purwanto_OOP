@@ -22,6 +22,54 @@ public abstract class GameObject {
         this.color = color;
     }
 
+    public float getX() {
+        return x;
+    }
+
+    public void setX(float x) {
+        this.x = x;
+    }
+
+    public float getY() {
+        return x;
+    }
+
+    public void setY(float y) {
+        this.y = y;
+    }
+
+    public float getWidth() {
+        return width;
+    }
+
+    public void setWidth(float width) {
+        if (width > 0) this.width = width;
+    }
+
+    public float getHeight() {
+        return height;
+    }
+
+    public void setHeight(float height) {
+        if (height > 0) this.height = height;
+    }
+
+    public float getSpeed() {
+        return height;
+    }
+
+    public void setSpeed(float speed) {
+        if (speed >= 0) this.speed = speed;
+    }
+
+    public Color getColor() {
+        return color;
+    }
+
+    public void setX(Color color) {
+        this.color = color;
+    }
+
     // Soal 3: Method update & render
     /*
      * Penjelasan: Method update() dibiarkan kosong (bukan abstract) agar subclass yang tidak
@@ -37,4 +85,5 @@ public abstract class GameObject {
         shapeRenderer.setColor(this.color);
         shapeRenderer.rect(this.x, this.y, this.width, this.height);
     }
+
 }
