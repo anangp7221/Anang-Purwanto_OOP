@@ -1,48 +1,74 @@
 package com.anang.frontend;
 
-public class Player {
+import com.badlogic.gdx.graphics.Color;
+
+public class Player extends GameObject {
+    // Atribut spesifik Player
     public String name;
     public int hp;
     public int power;
     public int spellCards;
-    public int damage;
+    public long score;
 
+    // Constructor 1: Posisi Default (Soal 4a)
     public Player(String name, int hp, int power, int spellCards) {
+        super(280, 40, 32, 32, 0, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
         this.spellCards = spellCards;
-        this.damage = damage;
-    }
-}
-
-public void takeDamage() {
-    // 1. Kurangi hp sebesar nilai damage.
-    this.health -= damage;
-
-    // 2. HP tidak boleh bernilai negatif.
-
-    // 3. Jika HP masih lebih dari 0, tampilkan HP yang tersisa dalam format: [PlayerName] took [damage] damage! Remaining HP: [hp]
-    while (hp > 0) {
-        System.out.println([this.name + "took " + this.damage + "damage, " + "Remaining HP: " this.hp);
+        this.score = 0;
     }
 
-    // 4. Jika HP menjadi 0, tampilkan pesan bahwa Player telah dikalahkan.
-    while (hp < 0) {
-        System.out.println(this.name + " is defeated.");
+    // Constructor 2: Posisi Custom (Soal 4b)
+    public Player(float x, float y, String name, int hp, int power, int spellCards) {
+        super(x, y, 32, 32, 0, Color.RED);
+        this.name = name;
+        this.hp = hp;
+        this.power = power;
+        this.spellCards = spellCards;
+        this.score = 0;
     }
-}
 
-public void shoot(Enemy target) {
-    // 1. Buat int bernama damage yang dihitung dengan menambahkan power sebanyak 10.
-    int damage = 10;
+    // Method takeDamage dengan damage sebagai parameter
+    public void takeDamage(int damage) {
+        // 1. Kurangi hp sebesar nilai damage
+        this.hp -= damage;
 
-    // 2. Tampilkan informasi bahwa Player menembak Enemy dalam format: [name] shoots [TargetName] dealing [damage] DMG!
-    System.out.println(this.name + " shoots " + Enemy.name + "dealing" + this.damage + "DMG!");
+        // 2. HP tidak boleh bernilai negatif
+        if (this.hp < 0) {
+            this.hp = 0;
+        }
 
-    // 3. Panggil method takeDamage() milik object Enemy.
-}
+        // 3 & 4. Cek sisa HP
+        if (this.hp > 0) {
+            System.out.println(this.name + " took " + damage + " damage! Remaining HP: " + this.hp);
+        } else {
+            System.out.println(this.name + " is defeated.");
+        }
+    }
 
-public boolean isAlive() {
-    // 1. Kembalikan true jika hp > 0 dan false jika sebaliknya
+    // Method shoot
+    public void shoot(Enemy target) {
+        // 1. Buat int damage = power + 10
+        int damage = this.power + 10;
+
+        // 2. Tampilkan informasi penembakan
+        System.out.println(this.name + " shoots " + target.name + " dealing " + damage + " DMG!");
+
+        // 3. Panggil takeDamage milik Enemy
+        target.takeDamage(damage);
+    }
+
+    // Method isAlive
+    public boolean isAlive() {
+        return this.hp > 0;
+    }
+
+    // Method addScore (Soal 10)
+    public void addScore(long points) {
+        if (points > 0) {
+            this.score += points;
+        }
+    }
 }
