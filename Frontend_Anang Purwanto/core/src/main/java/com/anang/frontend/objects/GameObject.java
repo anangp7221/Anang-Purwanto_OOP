@@ -1,9 +1,11 @@
-package com.anang.frontend;
+package com.anang.frontend.objects;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
 
-public abstract class GameObject {
+// Soal 3: Tambahkan implements Collidable
+public abstract class GameObject implements Collidable {
     // Soal 1: Attributes dengan modifier protected
     protected float x;
     protected float y;
@@ -22,6 +24,7 @@ public abstract class GameObject {
         this.color = color;
     }
 
+    // Getters & Setters (dengan perbaikan typo)
     public float getX() {
         return x;
     }
@@ -31,7 +34,7 @@ public abstract class GameObject {
     }
 
     public float getY() {
-        return x;
+        return y; // Diberbaiki dari return x
     }
 
     public void setY(float y) {
@@ -55,7 +58,7 @@ public abstract class GameObject {
     }
 
     public float getSpeed() {
-        return height;
+        return speed; // Diberbaiki dari return height
     }
 
     public void setSpeed(float speed) {
@@ -66,17 +69,33 @@ public abstract class GameObject {
         return color;
     }
 
-    public void setX(Color color) {
+    public void setColor(Color color) { // Diberbaiki nama method dari setX
         this.color = color;
     }
 
-    // Soal 3: Method update & render
-    /*
-     * Penjelasan: Method update() dibiarkan kosong (bukan abstract) agar subclass yang tidak
-     * membutuhkan pergerakan/logika otomatis (seperti Player atau static object) tidak wajib
-     * meng-override method ini. Hanya subclass yang membutuhkan logika pergerakan spesifik
-     * (seperti Item) yang perlu meng-overridenya.
-     */
+    // ==========================================
+    // IMPLEMENTASI INTERFACE COLLIDABLE (MODUL 3)
+    // ==========================================
+
+    // Soal 4: Core Hitbox (sesuai ukuran x, y, width, height)
+    @Override
+    public Rectangle getCoreHitbox() {
+        return new Rectangle(this.x, this.y, this.width, this.height);
+    }
+
+    // Soal 5: Graze Hitbox (10px lebih besar di setiap sisi)
+    @Override
+    public Rectangle getGrazeHitbox() {
+        return new Rectangle(this.x - 10, this.y - 10, this.width + 20, this.height + 20);
+    }
+
+    // Soal 6: Base collision handler (default kosong)
+    @Override
+    public void onCollision(Collidable other) {
+        // Kosong secara sengaja
+    }
+
+    // Soal 3 (Modul 2): Method update & render
     public void update(float delta) {
         // Kosong secara sengaja
     }
@@ -85,5 +104,4 @@ public abstract class GameObject {
         shapeRenderer.setColor(this.color);
         shapeRenderer.rect(this.x, this.y, this.width, this.height);
     }
-
 }

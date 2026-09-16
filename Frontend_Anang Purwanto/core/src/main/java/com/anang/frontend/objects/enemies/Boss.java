@@ -1,5 +1,7 @@
-package com.anang.frontend;
+package com.anang.frontend.objects.enemies;
 
+import com.anang.frontend.objects.Collidable;
+import com.anang.frontend.objects.Player;
 import com.badlogic.gdx.graphics.Color;
 
 /*
@@ -19,5 +21,15 @@ public class Boss extends Enemy {
     // Soal 7b: Constructor Posisi Custom
     public Boss(float x, float y, String name, int hp) {
         super(x, y, 48, 48, Color.BLUE, name, hp, 5000L);
+    }
+
+    @Override
+    public void onCollision(Collidable other) {
+        // TODO: Cek apakah other yang diterima method ini adalah Player
+        if (other instanceof Player) {
+            // TODO: Cetak "Player touches boss"
+            System.out.println("Player touches boss");
+        }
+
     }
 }

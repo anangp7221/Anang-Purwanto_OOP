@@ -5,11 +5,20 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="b4fee261-19a1-4cbd-894e-5a72ae047957" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/BulletType.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/Collidable.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/Player.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/enemies/Fairy.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/items/Item.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/items/ItemType.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Enemy.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Enemy.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Item.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Item.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Player.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Player.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Boss.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/enemies/Boss.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Enemy.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/enemies/Enemy.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Fairy.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/GameObject.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/objects/GameObject.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Item.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Player.java" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Test.java" beforeDir="false" afterPath="$PROJECT_DIR$/Frontend_Anang Purwanto/core/src/main/java/com/anang/frontend/Test.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -24,6 +33,9 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 5,
