@@ -1,5 +1,9 @@
 package com.anang.frontend.objects;
 
+// Import Tambahan untuk Modul 4 (Soal 10)
+import com.anang.frontend.objects.bullets.Bullet;
+import com.anang.frontend.objects.BulletType;
+
 import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
@@ -42,22 +46,31 @@ public class Player extends GameObject {
         this.score = 0;
     }
 
+    // ==========================================
+    // SOAL 10 (MODUL 4): Method shootBullet()
+    // ==========================================
+    public Bullet shootBullet() {
+        int damage = 10 + power;
+        System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
+        return new Bullet(x + width / 2f - 4f, y + height, BulletType.AMULET, damage);
+    }
+
     @Override
     public void update(float delta) {
         if (Gdx.input != null) {
-            // TODO: Cek input W / UP   → y += speed * delta
+            // Cek input W / UP → y += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.W)) {
                 this.y += this.speed * delta;
             }
-            // TODO: Cek input S / DOWN → y -= speed * delta
+            // Cek input S / DOWN → y -= speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.S)) {
                 this.y -= this.speed * delta;
             }
-            // TODO: Cek input A / LEFT → x -= speed * delta
+            // Cek input A / LEFT → x -= speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.A)) {
                 this.x -= this.speed * delta;
             }
-            // TODO: Cek input D / RIGHT → x += speed * delta
+            // Cek input D / RIGHT → x += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.D)) {
                 this.x += this.speed * delta;
             }
@@ -66,14 +79,11 @@ public class Player extends GameObject {
 
     @Override
     public void onCollision(Collidable other) {
-        // TODO: Cek apakah other yang diterima method ini adalah Item
         if (other instanceof Item) {
-            // TODO: Cetak "Player touches items" lalu panggil collectItem((Item) other)
             System.out.println("Player touches items");
             collectItem((Item) other);
         }
     }
-
 
     public int getHp() {
         return hp;
@@ -83,11 +93,11 @@ public class Player extends GameObject {
         this.hp = Math.max(0, hp);
     }
 
-    public String getName() { // Diberbaiki dari 'string'
+    public String getName() {
         return name;
     }
 
-    public void setName(String name) { // Diberbaiki dari 'string'
+    public void setName(String name) {
         this.name = name;
     }
 
@@ -139,50 +149,35 @@ public class Player extends GameObject {
     }
 
     public void collectItem(Item item) {
-        System.out.println(getName() + " collected " + item.getItemType() + "!");
-        if (item.getScoreValue() > 0) {
-            addScore(item.getScoreValue());
-        }
-    }
-
-    public void collectItem(Item item) {
         ItemType type = item.getItemTypeEnum();
         if (type != null) {
             switch (type) {
                 case POWER -> {
-                    // 1. Tambahkan power sebesar type.getPowerBonus() lewat this.power
                     this.power += type.getPowerBonus();
-                    // 2. Tambahkan score sebesar item.getScoreValue() lewat addScore() (addScore() sudah otomatis mencetak "gained X pts!")
-                    // 3. Cetak: [name] collected POWER item! Power increased to [power]
                     addScore(item.getScoreValue());
                     System.out.println(name + " collected POWER item! Power increased to " + this.power);
                 }
                 case POINT -> {
-                    // 1. Tambahkan score sebesar item.getScoreValue() lewat addScore()
-                    // 2. Cetak: [name] collected POINT item!
                     addScore(item.getScoreValue());
                     System.out.println(name + " collected POINT item!");
                 }
                 case BOMB -> {
-                    // 1. Tambahkan spellCards sebesar 1
                     this.spellCards += 1;
-                    // 2. Tambahkan score sebesar item.getScoreValue() lewat addScore()
-                    // 3. Cetak: [name] collected BOMB item! SpellCards: [spellCards]
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected BOMB item! SpellCards:" + this.spellCards);
+                    System.out.println(name + " collected BOMB item! SpellCards: " + this.spellCards);
                 }
                 case LIFE -> {
-                    // 1. Tambahkan hp sebesar 20
                     this.hp += 20;
-                    // 2. Tambahkan score sebesar item.getScoreValue() lewat addScore()
-                    // 3. Cetak: [name] collected LIFE item! HP: [hp]
                     addScore(item.getScoreValue());
-                    System.out.println(name + " collected LIFE item! HP:" + this.hp);
+                    System.out.println(name + " collected LIFE item! HP: " + this.hp);
                 }
             }
         } else {
             addScore(item.getScoreValue());
             System.out.println(name + " collected " + item.getItemType() + "!");
         }
+        // TODO: Tandai item ini sebagai destroyed agar nanti dihapus oleh Iterator
+        // Panggil method destroy() milik item di sini!
+        item.destroy();
     }
 }

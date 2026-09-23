@@ -5,6 +5,7 @@ import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.enemies.Fairy;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.items.Item;
+import com.anang.frontend.objects.bullets.Bullet; // Import untuk Modul 4
 import com.anang.frontend.objects.items.ItemType;
 
 public class Test {
@@ -13,7 +14,7 @@ public class Test {
 
         // Instantiating objects (Player and Enemy)
         Player reimu = new Player("Reimu Hakurei", 100, 15, 3);
-        Enemy fairyBoss = new Enemy("Cirno (Stage 2 Boss)", 50);
+        Enemy fairyBoss = new Fairy("Cirno (Stage 2 Boss)", 50);
 
         System.out.println("\n--- Initial Battle State ---");
         System.out.println("Player: " + reimu.getName() + " | HP: " + reimu.getHp() + " | Power: " + reimu.getPower() + " | SpellCards: " + reimu.getSpellCards());
@@ -23,13 +24,13 @@ public class Test {
         reimu.shoot(fairyBoss);
 
         System.out.println("\n--- Turn 2: Enemy Counter-attacks ---");
-        fairyBoss.attack(reimu, 30);
+        fairyBoss.takeDamage(30);
 
         System.out.println("\n--- Turn 3: Player Shoots Enemy Finishing Blow ---");
         reimu.shoot(fairyBoss);
 
         System.out.println("\n--- Turn 4: Enemy Deals Fatal Damage to Reimu ---");
-        fairyBoss.attack(reimu, 80);
+        reimu.takeDamage(80);
 
         System.out.println("\n=== Battle Simulation Complete ===");
 
@@ -42,7 +43,7 @@ public class Test {
         Player reimu2 = new Player("Reimu Hakurei", 100, 15, 3);
         Fairy fairy = new Fairy("Stage 1 Fairy", 20);
         Boss cirno = new Boss("Cirno (Stage 2 Boss)", 150);
-        Item pointItem = new Item(200, 450, 12, 12, 120f, "Point Item", 1000L);
+        Item pointItem = new Item(200, 450, 12, 12, 120f, ItemType.POINT, 1000L);
 
         System.out.println("\n--- Testing Encapsulation & Inheritance ---");
         System.out.println("Player: " + reimu2.getName() + " | Position: (" + reimu2.getX() + ", " + reimu2.getY() + ")");
@@ -63,5 +64,26 @@ public class Test {
         System.out.println("Final Score: " + reimu2.getScore() + " pts");
 
         System.out.println("\n=== Module 2 Test Completed Successfully ===");
+
+        // ==========================================
+        // MODULE 4: BULLETS & DESTRUCTION MECHANICS
+        // ==========================================
+        System.out.println("\n\n=== TOUHOU OOP PRACTICUM - MODULE 4: BULLETS & DESTRUCTION MECHANICS ===");
+
+        Player reimu4 = new Player("Reimu Hakurei", 100, 15, 3);
+        Bullet bullet = reimu4.shootBullet();
+
+        System.out.println("Bullet Position: (" + bullet.getX() + ", " + bullet.getY() + ") | Damage: " + bullet.getDamage());
+        bullet.update(0.1f);
+        System.out.println("Bullet Y after 0.1s update: " + bullet.getY());
+        System.out.println("Is bullet off screen? " + bullet.isOffScreen(640, 480));
+
+        Fairy targetFairy = new Fairy("Stage 1 Fairy", 25);
+        System.out.println("\n--- Testing Enemy Auto-Destroy on Defeat ---");
+        targetFairy.takeDamage(bullet.getDamage());
+        targetFairy.takeDamage(15); // Total damage = 40 (HP habis)
+        System.out.println("Is fairy destroyed? " + targetFairy.isDestroyed());
+
+        System.out.println("\n=== Module 4 Test Completed Successfully ===");
     }
 }

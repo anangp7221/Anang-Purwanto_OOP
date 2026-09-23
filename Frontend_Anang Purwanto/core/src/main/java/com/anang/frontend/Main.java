@@ -5,6 +5,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.Input;
+import java.util.Iterator;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -53,6 +55,26 @@ public class Main extends ApplicationAdapter {
         gameObjects.add(pointItem);
     }
 
+    public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
+        // 1. Dapatkan Iterator<T> dari list yang diberikan.
+        Iterator<T> iterator = list.iterator();
+
+        // 2. Selama masih ada elemen berikutnya (hasNext()):
+        while (iterator.hasNext()) {
+            //    a. Ambil elemen saat ini menggunakan next(), simpan ke variabel bertipe T.
+            T entity = iterator.next();
+            //    b. Panggil update(delta) pada elemen tersebut.
+            entity.update(delta);
+            //    c. Jika elemen tersebut isOffScreen(screenWidth, screenHeight) ATAU isDestroyed():
+            //       - Tampilkan pesan: "Removed via Generic Iterator: " + [nama class entity, pakai getClass().getSimpleName()]
+            //       - Hapus elemen ini dari list menggunakan method milik Iterator (BUKAN list.remove()!).
+            if (entity.isOffScreen(screenWidth, screenHeight)) || entity.isDestroyed() {
+                System.out.println("Removed via Generic Iterator: " + entity.getClass().getSimpleName());
+                iterator.remove();
+            }
+        }
+    }
+
     @Override
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
@@ -62,29 +84,42 @@ public class Main extends ApplicationAdapter {
             obj.update(delta);
         }
 
+        // TODO 1: Jika tombol Z baru saja ditekan, tambahkan bullet baru hasil player.shootBullet() ke dalam list entities.
+        // Clue: Gdx.input.isKeyJustPressed()
+        if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
+            Bullet newBullet = player.shootBullet();
+            entities.add(newBullet);
+        }
+
+        // TODO 2: Panggil updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight())
+        // untuk meng-update sekaligus membersihkan entity yang destroyed/off-screen.
+        updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
         // AABB Collision detection antara setiap pasangan unik entity
+        // Main.java (Bagian loop render/collision)
         for (int i = 0; i < entities.size(); i++) {
             for (int j = i + 1; j < entities.size(); j++) {
                 GameObject a = entities.get(i);
                 GameObject b = entities.get(j);
 
-                // TODO: Cek apakah getCoreHitbox() milik a dan b saling overlap (gunakan method .overlaps() milik Rectangle)
-                if (a.getCoreHitbox().overlaps(b.getCoreHitbox())) {
-                    // TODO: Panggil a.onCollision(b) dan b.onCollision(a)
-                    a.onCollision(b);
-                    b.onCollision(a);
+                if (!a.isDestroyed() && !b.isDestroyed()) {
+                    if (a.getCoreHitbox().overlaps(b.getCoreHitbox())) {
+                        a.onCollision(b);
+                        b.onCollision(a);
+                    }
                 }
             }
         }
-
 
         // 2. Clear Screen
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
         // 3. Polymorphic Render Loop: Draw hitboxes with ShapeRenderer
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        for (GameObject obj : gameObjects) {
-            obj.render(shapeRenderer);
+        for (GameObject entity : entities) {
+            if (!entity.isDestroyed()) {
+                entity.render(shapeRenderer);
+            }
         }
         shapeRenderer.end();
     }
