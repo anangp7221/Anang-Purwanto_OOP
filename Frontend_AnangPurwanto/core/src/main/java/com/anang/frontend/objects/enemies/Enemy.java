@@ -1,11 +1,13 @@
-package com.anang.frontend.objects;
+package com.anang.frontend.objects.enemies;
 
+import com.anang.frontend.objects.GameObject;
 import com.badlogic.gdx.graphics.Color;
 
 public abstract class Enemy extends GameObject {
     protected String name;
     protected int hp;
     protected int maxHp;
+    protected long scoreValue;
 
     public Enemy(String name, float x, float y, float width, float height, float speed, Color color, int maxHp) {
         super(x, y, width, height, speed, color);
@@ -45,5 +47,10 @@ public abstract class Enemy extends GameObject {
 
     public int getMaxHp() {
         return maxHp;
+    }
+
+    // Method getter yang dibutuhkan oleh Test.java
+    public long getScoreValue() {
+        return scoreValue;
     }
 }

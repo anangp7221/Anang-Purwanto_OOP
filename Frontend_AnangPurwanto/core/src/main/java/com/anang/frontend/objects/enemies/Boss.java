@@ -13,23 +13,20 @@ import com.badlogic.gdx.graphics.Color;
  *   dan Enemy diturunkan ke Fairy dan Boss.
  */
 public class Boss extends Enemy {
-    // Soal 7a: Constructor Posisi Default
+    // Soal 7a: Constructor Posisi Default (8 parameter)
     public Boss(String name, int hp) {
-        super(380, 400, 48, 48, Color.BLUE, name, hp, 5000L);
+        super(name, 380f, 400f, 48f, 48f, 30f, Color.BLUE, hp);
     }
 
-    // Soal 7b: Constructor Posisi Custom
+    // Soal 7b: Constructor Posisi Custom (8 parameter)
     public Boss(float x, float y, String name, int hp) {
-        super(x, y, 48, 48, Color.BLUE, name, hp, 5000L);
+        super(name, x, y, 48f, 48f, 30f, Color.BLUE, hp);
     }
 
     @Override
     public void onCollision(Collidable other) {
-        // TODO: Cek apakah other yang diterima method ini adalah Player
         if (other instanceof Player) {
-            // TODO: Cetak "Player touches boss"
             System.out.println("Player touches boss");
         }
-
     }
 }

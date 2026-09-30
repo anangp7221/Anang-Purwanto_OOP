@@ -13,15 +13,16 @@ import java.util.List;
 // Import class dari package objects
 import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.Player;
+import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.enemies.Fairy;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
+import com.anang.frontend.objects.bullets.Bullet;
 
 public class Main extends ApplicationAdapter {
     private ShapeRenderer shapeRenderer;
 
-    // TODO 1: Declare fields for Player, Fairy, Boss, Items, and List<GameObject>
     private Player player;
     private Fairy fairy;
     private Boss boss;
@@ -34,20 +35,18 @@ public class Main extends ApplicationAdapter {
         shapeRenderer = new ShapeRenderer();
         gameObjects = new ArrayList<>();
 
-        // TODO 2: Instantiate Player (Red square) at (280, 40)
+        // Instantiate Player (Red square)
         player = new Player(280, 40, 32, 32, 200f, Color.RED);
 
-        // TODO 3: Instantiate Fairy (Pink square) at (150, 380)
-        fairy = new Fairy(150, 380, 32, 32, 50f, Color.PINK);
+        // Instantiate Fairy & Boss sesuai konstruktor kustom (x, y, name, hp)
+        fairy = new Fairy(150, 380, "Fairy", 100);
+        boss = new Boss(380, 400, "Boss", 500);
 
-        // TODO 4: Instantiate Boss (Blue square) at (380, 400)
-        boss = new Boss(380, 400, 48, 48, 30f, Color.BLUE);
-
-        // TODO 5: Instantiate Items (White squares) with downward speeds
+        // Instantiate Items
         powerItem = new Item(200, 450, 16, 16, 80f, ItemType.POWER, 500L);
         pointItem = new Item(320, 480, 12, 12, 120f, ItemType.POINT, 1000L);
 
-        // TODO 6: Add all entities into the gameObjects list polymorphically
+        // Add all entities into gameObjects list polymorphically
         gameObjects.add(player);
         gameObjects.add(fairy);
         gameObjects.add(boss);
@@ -56,19 +55,13 @@ public class Main extends ApplicationAdapter {
     }
 
     public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
-        // 1. Dapatkan Iterator<T> dari list yang diberikan.
         Iterator<T> iterator = list.iterator();
 
-        // 2. Selama masih ada elemen berikutnya (hasNext()):
         while (iterator.hasNext()) {
-            //    a. Ambil elemen saat ini menggunakan next(), simpan ke variabel bertipe T.
             T entity = iterator.next();
-            //    b. Panggil update(delta) pada elemen tersebut.
             entity.update(delta);
-            //    c. Jika elemen tersebut isOffScreen(screenWidth, screenHeight) ATAU isDestroyed():
-            //       - Tampilkan pesan: "Removed via Generic Iterator: " + [nama class entity, pakai getClass().getSimpleName()]
-            //       - Hapus elemen ini dari list menggunakan method milik Iterator (BUKAN list.remove()!).
-            if (entity.isOffScreen(screenWidth, screenHeight)) || entity.isDestroyed() {
+
+            if (entity.isOffScreen(screenWidth, screenHeight) || entity.isDestroyed()) {
                 System.out.println("Removed via Generic Iterator: " + entity.getClass().getSimpleName());
                 iterator.remove();
             }
@@ -79,28 +72,27 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        // 1. Polymorphic Update Loop: Items move downward automatically via Item.update(delta)
+        // 1. Polymorphic Update Loop
         for (GameObject obj : gameObjects) {
             obj.update(delta);
         }
 
-        // TODO 1: Jika tombol Z baru saja ditekan, tambahkan bullet baru hasil player.shootBullet() ke dalam list entities.
-        // Clue: Gdx.input.isKeyJustPressed()
+        // Tembak peluru jika tombol Z ditekan
         if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
             Bullet newBullet = player.shootBullet();
-            entities.add(newBullet);
+            if (newBullet != null) {
+                gameObjects.add(newBullet);
+            }
         }
 
-        // TODO 2: Panggil updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight())
-        // untuk meng-update sekaligus membersihkan entity yang destroyed/off-screen.
-        updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        // Clean up entities yang destroyed / off-screen
+        updateAndClean(gameObjects, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
-        // AABB Collision detection antara setiap pasangan unik entity
-        // Main.java (Bagian loop render/collision)
-        for (int i = 0; i < entities.size(); i++) {
-            for (int j = i + 1; j < entities.size(); j++) {
-                GameObject a = entities.get(i);
-                GameObject b = entities.get(j);
+        // AABB Collision detection
+        for (int i = 0; i < gameObjects.size(); i++) {
+            for (int j = i + 1; j < gameObjects.size(); j++) {
+                GameObject a = gameObjects.get(i);
+                GameObject b = gameObjects.get(j);
 
                 if (!a.isDestroyed() && !b.isDestroyed()) {
                     if (a.getCoreHitbox().overlaps(b.getCoreHitbox())) {
@@ -111,12 +103,12 @@ public class Main extends ApplicationAdapter {
             }
         }
 
-        // 2. Clear Screen
+        // Clear Screen
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
-        // 3. Polymorphic Render Loop: Draw hitboxes with ShapeRenderer
+        // Polymorphic Render Loop
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        for (GameObject entity : entities) {
+        for (GameObject entity : gameObjects) {
             if (!entity.isDestroyed()) {
                 entity.render(shapeRenderer);
             }
