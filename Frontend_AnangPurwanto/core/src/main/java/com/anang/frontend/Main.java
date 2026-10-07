@@ -2,56 +2,60 @@ package com.anang.frontend;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.Input;
-import java.util.Iterator;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.ScreenUtils;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
-// Import class dari package objects
+// Import class dari package objects dan systems
 import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.Player;
-import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.enemies.Fairy;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 import com.anang.frontend.objects.bullets.Bullet;
+import com.anang.frontend.systems.AssetManager;
+import com.anang.frontend.systems.EntityFactory;
 
 public class Main extends ApplicationAdapter {
-    private ShapeRenderer shapeRenderer;
+    private SpriteBatch batch;
 
     private Player player;
-    private Fairy fairy;
+    private List<Fairy> fairy;
     private Boss boss;
     private Item powerItem;
     private Item pointItem;
-    private List<GameObject> gameObjects;
+    private List<GameObject> entities;
 
     @Override
     public void create() {
-        shapeRenderer = new ShapeRenderer();
-        gameObjects = new ArrayList<>();
+        batch = new SpriteBatch();
+        fairy = new ArrayList<>();
+        entities = new ArrayList<>();
 
-        // Instantiate Player (Red square)
-        player = new Player(280, 40, 32, 32, 200f, Color.RED);
+        // 1. Inisialisasi Singleton AssetManager untuk memuat tekstur & animasi
+        AssetManager.getInstance().init();
 
-        // Instantiate Fairy & Boss sesuai konstruktor kustom (x, y, name, hp)
-        fairy = new Fairy(150, 380, "Fairy", 100);
-        boss = new Boss(380, 400, "Boss", 500);
+        // 2. Instantiate objek menggunakan EntityFactory
+        player = EntityFactory.createPlayer(280f, 40f, "Reimu Hakurei", 100, 15, 3);
 
-        // Instantiate Items
-        powerItem = new Item(200, 450, 16, 16, 80f, ItemType.POWER, 500L);
-        pointItem = new Item(320, 480, 12, 12, 120f, ItemType.POINT, 1000L);
+        Fairy redfairy = EntityFactory.createFairy(150f, 380f, "Red Fairy", 20);
+        Fairy bluefairy = EntityFactory.createFairy(250f, 380f, "Blue Fairy", 20, "fairy_idle_blue");
 
-        // Add all entities into gameObjects list polymorphically
-        gameObjects.add(player);
-        gameObjects.add(fairy);
-        gameObjects.add(boss);
-        gameObjects.add(powerItem);
-        gameObjects.add(pointItem);
+        boss = EntityFactory.createBoss(380f, 400f, "Rumia", 150);
+        powerItem = EntityFactory.createItem(200f, 450f, ItemType.POWER);
+        pointItem = EntityFactory.createItem(320f, 480f, ItemType.POINT);
+
+        // Tambahkan semua objek ke daftar polimorfik
+        entities.add(player);
+        entities.add(redfairy);
+        entities.add(bluefairy);
+        entities.add(boss);
+        entities.add(powerItem);
+        entities.add(pointItem);
     }
 
     public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
@@ -72,8 +76,8 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        // 1. Polymorphic Update Loop
-        for (GameObject obj : gameObjects) {
+        // 1. Update posisi & animasi semua entitas
+        for (GameObject obj : entities) {
             obj.update(delta);
         }
 
@@ -81,18 +85,18 @@ public class Main extends ApplicationAdapter {
         if (Gdx.input.isKeyJustPressed(Input.Keys.Z)) {
             Bullet newBullet = player.shootBullet();
             if (newBullet != null) {
-                gameObjects.add(newBullet);
+                entities.add(newBullet);
             }
         }
 
         // Clean up entities yang destroyed / off-screen
-        updateAndClean(gameObjects, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        updateAndClean(entities, delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
 
         // AABB Collision detection
-        for (int i = 0; i < gameObjects.size(); i++) {
-            for (int j = i + 1; j < gameObjects.size(); j++) {
-                GameObject a = gameObjects.get(i);
-                GameObject b = gameObjects.get(j);
+        for (int i = 0; i < entities.size(); i++) {
+            for (int j = i + 1; j < entities.size(); j++) {
+                GameObject a = entities.get(i);
+                GameObject b = entities.get(j);
 
                 if (!a.isDestroyed() && !b.isDestroyed()) {
                     if (a.getCoreHitbox().overlaps(b.getCoreHitbox())) {
@@ -106,20 +110,22 @@ public class Main extends ApplicationAdapter {
         // Clear Screen
         ScreenUtils.clear(0.1f, 0.1f, 0.15f, 1f);
 
-        // Polymorphic Render Loop
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        for (GameObject entity : gameObjects) {
+        // Polymorphic Render Loop menggunakan SpriteBatch
+        batch.begin();
+        for (GameObject entity : entities) {
             if (!entity.isDestroyed()) {
-                entity.render(shapeRenderer);
+                entity.render(batch);
             }
         }
-        shapeRenderer.end();
+        batch.end();
     }
 
     @Override
     public void dispose() {
-        if (shapeRenderer != null) {
-            shapeRenderer.dispose();
+        if (batch != null) {
+            batch.dispose();
         }
+        // Dispose seluruh tekstur di VRAM melalui Singleton AssetManager
+        AssetManager.getInstance().dispose();
     }
 }

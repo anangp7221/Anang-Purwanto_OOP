@@ -7,9 +7,12 @@ import com.anang.frontend.objects.BulletType;
 import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
+import com.anang.frontend.systems.AssetManager;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 public class Player extends GameObject {
     public String name;
@@ -17,9 +20,10 @@ public class Player extends GameObject {
     public int power;
     public int spellCards;
     public long score;
+    private int currentDir = 0;
 
     public Player(String name, int hp, int power, int spellCards) {
-        super(280, 40, 32, 32, 0, Color.RED);
+        super(280, 40, 32, 48, 0, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
@@ -28,7 +32,7 @@ public class Player extends GameObject {
     }
 
     public Player(float x, float y, String name, int hp, int power, int spellCards) {
-        super(x, y, 32, 32, 0, Color.RED);
+        super(x, y, 32, 48, 0, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
@@ -57,6 +61,9 @@ public class Player extends GameObject {
 
     @Override
     public void update(float delta) {
+        super.update(delta);
+
+        float dx = 0f;
         if (Gdx.input != null) {
             // Cek input W / UP → y += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.W)) {
@@ -69,11 +76,62 @@ public class Player extends GameObject {
             // Cek input A / LEFT → x -= speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.A)) {
                 this.x -= this.speed * delta;
+                dx -= 1f;
             }
             // Cek input D / RIGHT → x += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.D)) {
                 this.x += this.speed * delta;
+                dx += 1f;
             }
+        }
+        updateAnimationState(dx);
+    }
+
+    private void updateAnimationState(float dx) {
+        AssetManager assets = AssetManager.getInstance();
+        if (dx < 0) {
+            // TODO:
+            // 1. Lanjutkan perubahan hanya jika currentDir bukan -1.
+            // 2. Ubah currentDir menjadi -1.
+            // 3. Ambil animasi "player_left" melalui assets.getAnimation(...).
+            //    Simpan pada variabel lokal bertipe Animation<TextureRegion> bernama anim.
+            // 4. Jika anim tidak null, pasang anim melalui setAnimation(...).
+            if (currentDir != -1) {
+                currentDir = -1;
+                Animation<TextureRegion> anim = assets.getAnimation("player_left");
+                if (anim != null) {
+                    setAnimation(anim);
+                }
+            }
+        } else if (dx > 0) {
+            // TODO:
+            // 1. Lanjutkan perubahan hanya jika currentDir bukan 1.
+            // 2. Ubah currentDir menjadi 1.
+            // 3. Ambil animasi "player_right" melalui assets.getAnimation(...).
+            //    Simpan pada variabel lokal bertipe Animation<TextureRegion> bernama anim.
+            // 4. Jika anim tidak null, pasang anim melalui setAnimation(...).
+            if (currentDir != 1) {
+                currentDir = 1;
+                Animation<TextureRegion> anim = assets.getAnimation("player_right");
+                if (anim != null) {
+                    setAnimation(anim);
+                }
+            }
+
+        } else {
+            // TODO:
+            // 1. Lanjutkan perubahan hanya jika currentDir bukan 0.
+            // 2. Ubah currentDir menjadi 0.
+            // 3. Ambil animasi "player_idle" melalui assets.getAnimation(...).
+            //    Simpan pada variabel lokal bertipe Animation<TextureRegion> bernama anim.
+            // 4. Jika anim tidak null, pasang anim melalui setAnimation(...).
+                if (currentDir != 0) {
+                    currentDir = 0;
+                    Animation<TextureRegion> anim = assets.getAnimation("player_right");
+                    if (anim != null) {
+                        setAnimation(anim);
+                    }
+                }
         }
     }
 

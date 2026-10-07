@@ -15,12 +15,12 @@ import com.badlogic.gdx.graphics.Color;
 public class Boss extends Enemy {
     // Soal 7a: Constructor Posisi Default (8 parameter)
     public Boss(String name, int hp) {
-        super(name, 380f, 400f, 48f, 48f, 30f, Color.BLUE, hp);
+        super(name, 380f, 400f, 64f, 64f, 30f, Color.BLUE, hp);
     }
 
     // Soal 7b: Constructor Posisi Custom (8 parameter)
     public Boss(float x, float y, String name, int hp) {
-        super(name, x, y, 48f, 48f, 30f, Color.BLUE, hp);
+        super(name, x, y, 64f, 64f, 30f, Color.BLUE, hp);
     }
 
     @Override

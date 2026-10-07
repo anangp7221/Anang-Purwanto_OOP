@@ -1,6 +1,9 @@
 package com.anang.frontend.objects;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
@@ -14,6 +17,10 @@ public abstract class GameObject implements Collidable {
 
     // Soal 5: Attribute active
     protected boolean active = true;
+
+    protected TextureRegion sprite;
+    protected Animation<TextureRegion> animation;
+    protected float stateTime = 0f;
 
     public GameObject(float x, float y, float width, float height, float speed, Color color) {
         this.x = x;
@@ -33,11 +40,22 @@ public abstract class GameObject implements Collidable {
         this.active = false;
     }
 
-    // Soal 7: Update Method render()
+    // Soal 7: Update Method render() dengan ShapeRenderer (Fallback)
     public void render(ShapeRenderer shapeRenderer) {
         if (shapeRenderer != null && color != null && active) {
             shapeRenderer.setColor(color);
             shapeRenderer.rect(x, y, width, height);
+        }
+    }
+
+    public void render(SpriteBatch batch) {
+        if (batch != null && active) {
+            if (animation != null) {
+                TextureRegion currentFrame = animation.getKeyFrame(stateTime, true);
+                batch.draw(currentFrame, x, y, width, height);
+            } else if (sprite != null) {
+                batch.draw(sprite, x, y, width, height);
+            }
         }
     }
 
@@ -66,6 +84,12 @@ public abstract class GameObject implements Collidable {
     public Color getColor() { return color; }
     public void setColor(Color color) { this.color = color; }
 
+    public TextureRegion getSprite() { return sprite; }
+    public void setSprite(TextureRegion sprite) { this.sprite = sprite; }
+
+    public Animation<TextureRegion> getAnimation() { return animation; }
+    public void setAnimation(Animation<TextureRegion> animation) { this.animation = animation; }
+
     @Override
     public Rectangle getCoreHitbox() {
         return new Rectangle(this.x, this.y, this.width, this.height);
@@ -79,5 +103,9 @@ public abstract class GameObject implements Collidable {
     @Override
     public void onCollision(Collidable other) {}
 
-    public void update(float delta) {}
+    public void update(float delta) {
+        if (active) {
+            this.stateTime += delta;
+        }
+    }
 }

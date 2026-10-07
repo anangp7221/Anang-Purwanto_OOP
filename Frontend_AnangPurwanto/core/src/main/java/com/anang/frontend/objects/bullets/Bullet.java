@@ -12,14 +12,14 @@ public class Bullet extends GameObject {
 
     // Constructor dengan kecepatan default (speed = 400f)
     public Bullet(float x, float y, BulletType bulletType, int damage) {
-        super(x, y, 8, 16, 400f, Color.YELLOW);
+        super(x, y, 16f, 16f, 400f, Color.YELLOW);
         this.bulletType = bulletType;
         this.damage = damage;
     }
 
     // Constructor overload dengan kecepatan custom
     public Bullet(float x, float y, float speed, BulletType bulletType, int damage) {
-        super(x, y, 8, 16, speed, Color.YELLOW);
+        super(x, y, 16f, 16f, speed, Color.YELLOW);
         this.bulletType = bulletType;
         this.damage = damage;
     }
