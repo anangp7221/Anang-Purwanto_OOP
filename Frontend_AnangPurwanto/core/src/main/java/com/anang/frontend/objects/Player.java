@@ -8,6 +8,8 @@ import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 import com.anang.frontend.systems.AssetManager;
+import com.anang.frontend.systems.AudioManager;
+import com.anang.frontend.systems.EntityFactory;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
@@ -23,7 +25,7 @@ public class Player extends GameObject {
     private int currentDir = 0;
 
     public Player(String name, int hp, int power, int spellCards) {
-        super(280, 40, 32, 48, 0, Color.RED);
+        super(280, 40, 32f, 48f, 200f, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
@@ -32,7 +34,7 @@ public class Player extends GameObject {
     }
 
     public Player(float x, float y, String name, int hp, int power, int spellCards) {
-        super(x, y, 32, 48, 0, Color.RED);
+        super(x, y, 32f, 48f, 200f, Color.RED);
         this.name = name;
         this.hp = hp;
         this.power = power;
@@ -56,14 +58,15 @@ public class Player extends GameObject {
     public Bullet shootBullet() {
         int damage = 10 + power;
         System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
-        return new Bullet(x + width / 2f - 4f, y + height, BulletType.AMULET, damage);
+        AudioManager.getInstance().playShootSfx();
+        return EntityFactory.createPlayerBullet(x + width / 2f - 8f, y + height, damage);
     }
 
     @Override
     public void update(float delta) {
         super.update(delta);
 
-        float dx = 0f;
+        float dx = 0;
         if (Gdx.input != null) {
             // Cek input W / UP → y += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.W)) {
@@ -76,12 +79,12 @@ public class Player extends GameObject {
             // Cek input A / LEFT → x -= speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.A)) {
                 this.x -= this.speed * delta;
-                dx -= 1f;
+                dx -= 1;
             }
             // Cek input D / RIGHT → x += speed * delta
             if (Gdx.input.isKeyPressed(Input.Keys.D)) {
                 this.x += this.speed * delta;
-                dx += 1f;
+                dx += 1;
             }
         }
         updateAnimationState(dx);
@@ -119,19 +122,14 @@ public class Player extends GameObject {
             }
 
         } else {
-            // TODO:
-            // 1. Lanjutkan perubahan hanya jika currentDir bukan 0.
-            // 2. Ubah currentDir menjadi 0.
-            // 3. Ambil animasi "player_idle" melalui assets.getAnimation(...).
-            //    Simpan pada variabel lokal bertipe Animation<TextureRegion> bernama anim.
-            // 4. Jika anim tidak null, pasang anim melalui setAnimation(...).
-                if (currentDir != 0) {
-                    currentDir = 0;
-                    Animation<TextureRegion> anim = assets.getAnimation("player_right");
-                    if (anim != null) {
-                        setAnimation(anim);
-                    }
+            if (currentDir != 0) {
+                currentDir = 0;
+                // Perbaikan: Ubah dari "player_right" menjadi "player_idle"
+                Animation<TextureRegion> anim = assets.getAnimation("player_idle");
+                if (anim != null) {
+                    setAnimation(anim);
                 }
+            }
         }
     }
 
@@ -234,6 +232,9 @@ public class Player extends GameObject {
             addScore(item.getScoreValue());
             System.out.println(name + " collected " + item.getItemType() + "!");
         }
+
+        AudioManager.getInstance().playItemSfx();
+
         // TODO: Tandai item ini sebagai destroyed agar nanti dihapus oleh Iterator
         // Panggil method destroy() milik item di sini!
         item.destroy();

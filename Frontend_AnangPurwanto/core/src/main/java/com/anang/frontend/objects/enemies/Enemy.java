@@ -1,6 +1,7 @@
 package com.anang.frontend.objects.enemies;
 
 import com.anang.frontend.objects.GameObject;
+import com.anang.frontend.systems.AudioManager;
 import com.badlogic.gdx.graphics.Color;
 
 public abstract class Enemy extends GameObject {
@@ -27,6 +28,9 @@ public abstract class Enemy extends GameObject {
         // Soal 9: Panggil destroy() jika HP habis (0)
         if (wasAlive && this.hp == 0) {
             System.out.println(name + " was defeated!");
+
+            AudioManager.getInstance().playEnemyDeathSfx();
+
             destroy();
             return true;
         }

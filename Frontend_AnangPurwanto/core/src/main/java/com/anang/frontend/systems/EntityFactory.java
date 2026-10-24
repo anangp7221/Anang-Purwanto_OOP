@@ -84,8 +84,7 @@ public class EntityFactory {
     public static Bullet createPlayerBullet(float x, float y, int damage) {
         // TODO 5:
         // Kembalikan hasil call function createPlayerBullet sebelumnya tapi dengan parameter spriteKey diganti dengan "bullet_amulet".
-        createPlayerBullet(x, y, damage, "bullet_amulet");
-        return null;
+        return createPlayerBullet(x, y, damage, "bullet_amulet");
     }
 
 }

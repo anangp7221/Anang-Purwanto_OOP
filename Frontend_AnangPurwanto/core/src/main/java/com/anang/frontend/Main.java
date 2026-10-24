@@ -1,5 +1,6 @@
 package com.anang.frontend;
 
+import com.anang.frontend.systems.AudioManager;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -56,6 +57,9 @@ public class Main extends ApplicationAdapter {
         entities.add(boss);
         entities.add(powerItem);
         entities.add(pointItem);
+
+        AudioManager.getInstance().loadAudio();
+        AudioManager.getInstance().playBgm();
     }
 
     public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
@@ -127,5 +131,8 @@ public class Main extends ApplicationAdapter {
         }
         // Dispose seluruh tekstur di VRAM melalui Singleton AssetManager
         AssetManager.getInstance().dispose();
+
+        AudioManager.getInstance().dispose();
+
     }
 }
