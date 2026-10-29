@@ -17,7 +17,7 @@ public abstract class Enemy extends GameObject {
         this.hp = maxHp;
     }
 
-    public boolean takeDamage(int damage) {
+    public static boolean takeDamage(int damage) {
         boolean wasAlive = isAlive();
         this.hp -= damage;
         if (this.hp < 0) {
@@ -54,7 +54,7 @@ public abstract class Enemy extends GameObject {
     }
 
     // Method getter yang dibutuhkan oleh Test.java
-    public long getScoreValue() {
+    public static long getScoreValue() {
         return scoreValue;
     }
 }

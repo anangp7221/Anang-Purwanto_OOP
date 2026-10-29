@@ -7,14 +7,17 @@ import com.anang.frontend.objects.BulletType;
 import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
+import com.anang.frontend.objects.patterns.ShootingPattern;
 import com.anang.frontend.systems.AssetManager;
 import com.anang.frontend.systems.AudioManager;
+import com.anang.frontend.systems.BulletManager;
 import com.anang.frontend.systems.EntityFactory;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Rectangle;
 
 public class Player extends GameObject {
     public String name;
@@ -23,6 +26,7 @@ public class Player extends GameObject {
     public int spellCards;
     public long score;
     private int currentDir = 0;
+    private ShootingPattern shootingPattern;
 
     public Player(String name, int hp, int power, int spellCards) {
         super(280, 40, 32f, 48f, 200f, Color.RED);
@@ -60,6 +64,25 @@ public class Player extends GameObject {
         System.out.println(name + " shoots bullet dealing " + damage + " DMG!");
         AudioManager.getInstance().playShootSfx();
         return EntityFactory.createPlayerBullet(x + width / 2f - 8f, y + height, damage);
+    }
+
+    public void shootBullet(BulletManager bulletManager) {
+        if (bulletManager == null) return;
+        if (shootingPattern != null) {
+            shootingPattern.execute(x + width / 2f - 8f, y + height, bulletManager, true);
+        } else {
+            bulletManager.spawnPlayerBullet(x + width / 2f - 8f, y + height, 0f, 400f, 25);
+        }
+    }
+
+    @Override
+    public Rectangle getCoreHitbox() {
+        return new Rectangle(x + (width / 2f) - 4f, y + (height / 2f) - 4f, 8f, 8f);
+    }
+
+    @Override
+    public Rectangle getGrazeHitbox() {
+        return new Rectangle(x, y, width, height);
     }
 
     @Override
@@ -175,6 +198,14 @@ public class Player extends GameObject {
 
     public long getScore() {
         return score;
+    }
+
+    public ShootingPattern getShootingPattern() {
+        return shootingPattern;
+    }
+
+    public void setShootingPattern(ShootingPattern shootingPattern) {
+        this.shootingPattern = shootingPattern;
     }
 
     public void takeDamage(int damage) {

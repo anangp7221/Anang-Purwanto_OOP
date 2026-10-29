@@ -66,10 +66,10 @@ public abstract class GameObject implements Collidable {
     }
 
     // Getters & Setters
-    public float getX() { return x; }
+    public static float getX() { return x; }
     public void setX(float x) { this.x = x; }
 
-    public float getY() { return y; }
+    public static float getY() { return y; }
     public void setY(float y) { this.y = y; }
 
     public float getWidth() { return width; }
@@ -91,7 +91,7 @@ public abstract class GameObject implements Collidable {
     public void setAnimation(Animation<TextureRegion> animation) { this.animation = animation; }
 
     @Override
-    public Rectangle getCoreHitbox() {
+    public static Rectangle getCoreHitbox() {
         return new Rectangle(this.x, this.y, this.width, this.height);
     }
 
