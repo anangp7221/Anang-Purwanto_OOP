@@ -7,7 +7,6 @@ import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,33 +17,19 @@ public class CollisionReferee {
         List<GameObject> newDrops = new ArrayList<>();
 
         // 1. Evaluasi bullet Pemain vs Musuh
-        // TODO Kode Soal 3:
-        // - Lakukan loop untuk setiap bullet yang ada di dalam list ActivePlayerBullets.
-        //   - Jika bullet itu sudah dihancurkan, lewati (continue)
-        //
-        //   - Lakukan loop untuk setiap entity di dalam entities: (HINT: variabel `entities` ada parameter di atas)
-        //     - Cek apakah entity merupakan instance dari Enemy enemy dan belum hancur.
-        //     - Jika ya, cek apakah Core Hitbox bullet bertabrakan dengan Core Hitbox musuh.
-        //     - Jika bertabrakan:
-        //       1. Beri damage ke musuh: boolean defeated = enemy.takeDamage(bullet.getDamage());
-        //       2. Jika musuh terbunuh (defeated):
-        //          - Tambahkan skor (scoreValue) musuh ke player.
-        //          - Buat item drop POWER melalui factory di koordinat x, y musuh itu mati.
-        //            lalu masukkan item tersebut ke dalam list newDrops
-        //       3. Tandai bullet hancur agar nanti didaur ulang oleh BulletManager
         List<Bullet> pBullets = bulletManager.getActivePlayerBullets();
         for (Bullet bullet : pBullets) {
             if (bullet.isDestroyed()) continue;
             for (GameObject entity : entities) {
-                (entity instanceof Enemy Enemy && !Enemy.isDestroyed()) {
-                    if (bullet.getCoreHitbox().overlaps(Enemy.getCoreHitbox())) {
-                        boolean defeated = Enemy.takeDamage(bullet.getDamage());
+                // Perbaikan di sini: Tambahkan keyword 'if' dan gunakan nama variabel huruf kecil (enemy)
+                if (entity instanceof Enemy enemy && !enemy.isDestroyed()) {
+                    if (bullet.getCoreHitbox().overlaps(enemy.getCoreHitbox())) {
+                        boolean defeated = enemy.takeDamage(bullet.getDamage());
                         bullet.destroy();
 
                         if (defeated) {
-                            player.addScore(Enemy.getScoreValue());
-                            Component enemy;
-                            Item powerItem = EntityFactory.createItem(Enemy.getX(), Enemy.getY(), ItemType.POWER);
+                            player.addScore(enemy.getScoreValue());
+                            Item powerItem = EntityFactory.createItem(enemy.getX(), enemy.getY(), ItemType.POWER);
                             newDrops.add(powerItem);
                         }
                         break;
@@ -54,24 +39,6 @@ public class CollisionReferee {
         }
 
         // 2. Evaluasi bullet Musuh vs Pemain (Core Hit vs Graze Hit)
-        // TODO Kode Soal 4:
-        // - Lakukan loop untuk setiap bullet yang di dalam ActiveEnemyBullets.
-        //   - Jika bullet itu sudah dihancurkan, lewati (continue)
-        //
-        //   - Cek jika player belum hancur (destroyed), maka:
-        //
-        //     - PRIORITAS 1: Core Hit (Pemain Tertembak)
-        //       - Cek apakah Core Hitbox bullet bertabrakan dengan Core Hitbox player.
-        //       - Jika YA:
-        //         * Berikan damage ke pemain: player.takeDamage(bullet.getDamage())
-        //         * Tandai bullet hancur/hancurkan bullet.
-        //
-        //     - PRIORITAS 2: Graze Hit (bullet Menyerempet Pemain)
-        //       - Cek jika bullet BELUM pernah di-graze
-        //         DAN Core Hitbox bullet menyentuh Graze Hitbox pemain.
-        //       - Jika YA:
-        //         * Tandai bullet sudah di-graze.
-        //         * Berikan bonus skor graze ke pemain: player.addScore(50)
         List<Bullet> eBullets = bulletManager.getActiveEnemyBullets();
         if (player.isAlive()) {
             for (Bullet bullet : eBullets) {
@@ -80,28 +47,15 @@ public class CollisionReferee {
                 if (bullet.getCoreHitbox().overlaps(player.getCoreHitbox())) {
                     player.takeDamage(bullet.getDamage());
                     bullet.destroy();
-                } else if (!bullet.hasBeenGrazed() && bullet.getCoreHitbox().overlaps(player.getCoreHitbox())) {
+                } else if (!bullet.hasBeenGrazed() && bullet.getCoreHitbox().overlaps(player.getGrazeHitbox())) {
                     bullet.setGrazed(true);
                     player.addScore(50);
-                    System.out.println("[CollisionReferee] GRAZE! " + player.getName() + " grazed an enemy bullet!");
+                    System.out.println("[CollisionReferee] GRAZE! " + player.getName() + " grazed an enemy bullet (+50 pts)!");
                 }
             }
         }
 
         // 3. Evaluasi Pemain vs Item dan Kontak Fisik Musuh
-        // TODO Kode Soal 5:
-        // - Lakukan loop untuk setiap entity di dalam entities:
-        //   - Jika entity itu sudah dihancurkan, lewati (continue)
-        //
-        //   - KASUS A: Pengumpulan Item
-        //     - Cek apakah entity adalah instance dari Item item
-        //     - Cek apakah Core Hitbox item bersentuhan dengan Core Hitbox ATAU Graze Hitbox pemain.
-        //     - Jika YA: panggil player.collectItem(item)
-        //
-        //   - KASUS B: Kontak Fisik dengan Musuh
-        //     - Cek apakah entity adalah instance dari Enemy enemy
-        //     - Jika Core Hitbox pemain menabrak Core Hitbox musuh.
-        //     - Jika YA: berikan damage tabrakan badan sebesar 10 ke pemain: player.takeDamage(10)
         for (GameObject entity : entities) {
             if (entity.isDestroyed()) continue;
             if (entity instanceof Item item) {
@@ -116,8 +70,47 @@ public class CollisionReferee {
         }
 
         entities.addAll(newDrops);
+
+        // 2. Mediator checks Enemy Bullets vs Player (Core Hitbox vs Graze Hitbox)
+        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
+            if (bullet.isDestroyed()) continue;
+
+            if (!player.isDestroyed()) {
+                // Priority A: Direct Core Hitbox Collision (Damage & Life Loss)
+                if (bullet.getCoreHitbox().overlaps(player.getCoreHitbox())) {
+                    // TODO 1: Bungkus isi blok ini dengan pengecekan `if (!player.isInvulnerable())`,
+                    if (!player.isInvulnerable()) {
+                        System.out.println("[CollisionReferee] CORE HIT! Enemy Bullet hit " + player.getName() + " for " + bullet.getDamage() + " DMG!");
+                        // TODO 2: Ganti `player.takeDamage(bullet.getDamage())` menjadi `player.takeDamage(100, bulletManager, entities)`
+                        bullet.destroy(); // Mark bullet for recycling by BulletManager
+                        player.takeDamage(100, bulletManager, entities);
+                        // TODO 3: Tambahkan `break` di akhir!
+                        break;
+                    }
+                }
+                // Priority B: Graze Hitbox Collision (Passes close to player without hitting core)
+                else if (!bullet.hasBeenGrazed() && bullet.getCoreHitbox().overlaps(player.getGrazeHitbox())) {
+                    bullet.setGrazed(true);
+                    // TODO 4: Ganti player.addScore(50) menjadi pemanggilan metode addGraze() milik player
+                    player.addGraze();
+                    System.out.println("[CollisionReferee] GRAZE! " + player.getName() + " grazed an enemy bullet (+50 pts)!");
+                }
+            }
+        }
+
+        // 3. Mediator checks Player vs Items and Enemies (Core vs Graze)
+        for (GameObject entity : entities) {
+            // ... kode pengecekan Item dari Modul 7 tetap sama ...
+        } else if (entity instanceof Enemy enemy) {
+            if (player.getCoreHitbox().overlaps(enemy.getCoreHitbox())) {
+                // TODO 5: Bungkus isi blok ini dengan `if (!player.isInvulnerable())`
+                if (!player.isInvulnerable()) {
+                    System.out.println("[CollisionReferee] CORE COLLISION! Player collided with " + enemy.getName() + "!");
+                    // TODO 6: ganti `player.takeDamage(10)` menjadi `player.takeDamage(100, bulletManager, entities)`
+                    player.takeDamage(100, bulletManager, entities);
+                }
+            }
+        }
+
     }
-
 }
-
-

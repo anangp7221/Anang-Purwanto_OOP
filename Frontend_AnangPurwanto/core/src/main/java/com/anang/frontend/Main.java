@@ -1,6 +1,7 @@
 package com.anang.frontend;
 
 import com.anang.frontend.systems.AudioManager;
+import com.anang.frontend.systems.BulletManager;
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
@@ -30,30 +31,29 @@ public class Main extends ApplicationAdapter {
     private Item powerItem;
     private Item pointItem;
     private List<GameObject> entities;
+    private BulletManager bulletManager;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         fairy = new ArrayList<>();
         entities = new ArrayList<>();
+        bulletManager = new BulletManager();
 
         // 1. Inisialisasi Singleton AssetManager untuk memuat tekstur & animasi
         AssetManager.getInstance().init();
 
-        // 2. Instantiate objek menggunakan EntityFactory
-        player = EntityFactory.createPlayer(280f, 40f, "Reimu Hakurei", 100, 15, 3);
-
-        Fairy redfairy = EntityFactory.createFairy(150f, 380f, "Red Fairy", 20);
-        Fairy bluefairy = EntityFactory.createFairy(250f, 380f, "Blue Fairy", 20, "fairy_idle_blue");
-
-        boss = EntityFactory.createBoss(380f, 400f, "Rumia", 150);
-        powerItem = EntityFactory.createItem(200f, 450f, ItemType.POWER);
-        pointItem = EntityFactory.createItem(320f, 480f, ItemType.POINT);
+        // 2. Sesuaikan instansiasi entitas ke koordinat area bermain baru:
+        player = EntityFactory.createPlayer(200, 50, "Reimu Hakurei", 100, 15, 3);
+        fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
+        fairy.add(EntityFactory.createFairy(250, 380, "Blue Fairy", 20, "fairy_idle_blue"));
+        boss = EntityFactory.createBoss(250, 400, "Rumia", 150);
+        powerItem = EntityFactory.createItem(180, 450, ItemType.POWER);
+        pointItem = EntityFactory.createItem(220, 480, ItemType.POINT);
 
         // Tambahkan semua objek ke daftar polimorfik
         entities.add(player);
-        entities.add(redfairy);
-        entities.add(bluefairy);
+        entities.addAll(fairy);
         entities.add(boss);
         entities.add(powerItem);
         entities.add(pointItem);
@@ -74,6 +74,27 @@ public class Main extends ApplicationAdapter {
                 iterator.remove();
             }
         }
+    }
+
+    private void restartGame() {
+        System.out.println("[Main] Restarting game...");
+        entities.clear();
+        bulletManager.clearEnemyBullets();
+        bulletManager.clearPlayerBullets();
+        entities.add(player);
+        player.resetGame();
+
+        fairy.clear();
+        fairy.add(EntityFactory.createFairy(150, 380, "Red Fairy", 20));
+        fairy.add(EntityFactory.createFairy(250, 380, "Blue Fairy", 20, "fairy_idle_blue"));
+        boss = EntityFactory.createBoss(250, 400, "Rumia", 150);
+        powerItem = EntityFactory.createItem(180, 450, ItemType.POWER);
+        pointItem = EntityFactory.createItem(220, 480, ItemType.POINT);
+
+        entities.addAll(fairy);
+        entities.add(boss);
+        entities.add(powerItem);
+        entities.add(pointItem);
     }
 
     @Override
@@ -133,6 +154,5 @@ public class Main extends ApplicationAdapter {
         AssetManager.getInstance().dispose();
 
         AudioManager.getInstance().dispose();
-
     }
 }

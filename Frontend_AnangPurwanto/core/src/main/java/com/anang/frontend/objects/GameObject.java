@@ -8,10 +8,10 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
 public abstract class GameObject implements Collidable {
-    protected float x;
-    protected float y;
-    protected float width;
-    protected float height;
+    protected static float x;
+    protected static float y;
+    protected static float width;
+    protected static float height;
     protected float speed;
     protected Color color;
 

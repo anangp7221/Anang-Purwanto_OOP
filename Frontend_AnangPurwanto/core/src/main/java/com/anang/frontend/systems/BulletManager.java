@@ -1,7 +1,10 @@
 package com.anang.frontend.systems;
 
 import com.anang.frontend.objects.BulletType;
+import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.bullets.Bullet;
+import com.anang.frontend.objects.items.Item;
+import com.anang.frontend.objects.items.ItemType;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 
 import java.util.*;
@@ -22,12 +25,6 @@ public class BulletManager {
     // Peminjaman bullet Pemain dari Pool (5 poin)
     public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage) {
         Bullet bullet;
-        // TODO:
-        // 1. Cek apakah playerBulletPool tidak kosong.
-        //    Kalau ya, poll dari pool. Kalau tidak, buat baru menggunakan Factory.
-        // 2. Re-initialize bullet.
-        // 3. Tambahkan bullet ke dalam daftar activePlayerBullets.
-        // 4. Kembalikan instance bullet tersebut.
         if (!playerBulletPool.isEmpty()) {
             bullet = playerBulletPool.poll();
             bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, true);
@@ -42,12 +39,6 @@ public class BulletManager {
     // Peminjaman bullet Musuh dari Pool (5 poin)
     public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
         Bullet bullet;
-        // TODO:
-        // 1. Cek apakah enemyBulletPool tidak kosong:
-        //    Kalau ya, poll dari pool. Kalau tidak, buat baru menggunakan Factory.
-        // 2. Re-initialize bullet.
-        // 3. Tambahkan bullet ke dalam daftar activeEnemyBullets
-        // 4. Kembalikan instance bullet tersebut
         if (!enemyBulletPool.isEmpty()) {
             bullet = enemyBulletPool.poll();
             bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, false);
@@ -60,17 +51,6 @@ public class BulletManager {
     }
 
     public void update(float delta, float screenWidth, float screenHeight) {
-        // 1. Daur ulang & pergerakan bullet pemain (5 poin)
-        // TODO:
-        // - Copy-paste loop iterator yang ada di updateAndClean() di Main.java
-        // - Ubah class yang di-referensikan oleh iterator sebagai `Bullet` daripada T
-        //   dan ganti list yang direferensikan menjadi activePlayerBullets
-        // - Ganti pengecekannya menjadi apakah bullet berada di luar layar
-        //   ATAU bullet sudah ditandai hancur
-        //   - Jika YA:
-        //     * Tandai bullet sebagai hancur (destroy)
-        //     * Hapus bullet dari daftar bullet aktif secara aman
-        //     * Kembalikan bullet ke antrean pool
         java.util.Iterator<Bullet> playerIter = activePlayerBullets.iterator();
         while (playerIter.hasNext()) {
             Bullet bullet = playerIter.next();
@@ -82,10 +62,6 @@ public class BulletManager {
             }
         }
 
-        // 2. Daur ulang & pergerakan bullet musuh (5 poin)
-        // TODO:
-        // - Lakukan prosedur yang sama persis seperti di atas terhadap activeEnemyBullets
-        // - bullet musuh yang keluar layar atau hancur dikembalikan ke enemyBulletPool via offer()
         java.util.Iterator<Bullet> enemyIter = activeEnemyBullets.iterator();
         while (enemyIter.hasNext()) {
             Bullet bullet = enemyIter.next();
@@ -95,6 +71,36 @@ public class BulletManager {
                 enemyIter.remove();
                 enemyBulletPool.offer(bullet);
             }
+        }
+    }
+
+    // Eksekusi Spell Card (Bomb): Hapus seluruh peluru musuh aktif dan ubah menjadi drop item POINT!
+    public void clearEnemyBullets(List<GameObject> entities) {
+        Iterator<Bullet> eIter = activeEnemyBullets.iterator();
+        while (eIter.hasNext()) {
+            Bullet bullet = eIter.next();
+            if (entities != null) {
+                Item pointItem = EntityFactory.createItem(bullet.getX(), bullet.getY(), ItemType.POINT);
+                entities.add(pointItem);
+            }
+            bullet.destroy();
+            eIter.remove();
+            enemyBulletPool.offer(bullet);
+        }
+    }
+
+    public void clearEnemyBullets() {
+        clearEnemyBullets(null);
+    }
+
+    // Pembersihan seluruh peluru pemain saat restart permainan
+    public void clearPlayerBullets() {
+        Iterator<Bullet> pIter = activePlayerBullets.iterator();
+        while (pIter.hasNext()) {
+            Bullet bullet = pIter.next();
+            bullet.destroy();
+            pIter.remove();
+            playerBulletPool.offer(bullet);
         }
     }
 
