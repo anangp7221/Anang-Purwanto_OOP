@@ -8,14 +8,14 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 
 public abstract class GameObject implements Collidable {
-    protected static float x;
-    protected static float y;
-    protected static float width;
-    protected static float height;
+    protected float x;
+    protected float y;
+    protected float width;
+    protected float height;
     protected float speed;
     protected Color color;
 
-    // Soal 5: Attribute active
+    // Attribute active
     protected boolean active = true;
 
     protected TextureRegion sprite;
@@ -31,7 +31,7 @@ public abstract class GameObject implements Collidable {
         this.color = color;
     }
 
-    // Soal 6: Method isDestroyed dan destroy
+    // Method isDestroyed dan destroy
     public boolean isDestroyed() {
         return !active;
     }
@@ -40,7 +40,7 @@ public abstract class GameObject implements Collidable {
         this.active = false;
     }
 
-    // Soal 7: Update Method render() dengan ShapeRenderer (Fallback)
+    // Method render() dengan ShapeRenderer (Fallback)
     public void render(ShapeRenderer shapeRenderer) {
         if (shapeRenderer != null && color != null && active) {
             shapeRenderer.setColor(color);
@@ -59,17 +59,17 @@ public abstract class GameObject implements Collidable {
         }
     }
 
-    // Soal 8: Method isOffScreen() dengan toleransi 50px
+    // Method isOffScreen() dengan toleransi 50px
     public boolean isOffScreen(float screenWidth, float screenHeight) {
         float margin = 50f;
         return (x < -margin || x > screenWidth + margin || y < -margin || y > screenHeight + margin);
     }
 
-    // Getters & Setters
-    public static float getX() { return x; }
+    // Getters & Setters (Non-static)
+    public float getX() { return x; }
     public void setX(float x) { this.x = x; }
 
-    public static float getY() { return y; }
+    public float getY() { return y; }
     public void setY(float y) { this.y = y; }
 
     public float getWidth() { return width; }
@@ -91,7 +91,7 @@ public abstract class GameObject implements Collidable {
     public void setAnimation(Animation<TextureRegion> animation) { this.animation = animation; }
 
     @Override
-    public static Rectangle getCoreHitbox() {
+    public Rectangle getCoreHitbox() {
         return new Rectangle(this.x, this.y, this.width, this.height);
     }
 
@@ -108,4 +108,10 @@ public abstract class GameObject implements Collidable {
             this.stateTime += delta;
         }
     }
+
+    public void setActive(boolean active) { this.active = active; }
+
+    public float getStateTime() { return stateTime; }
+    public void setStateTime(float stateTime) { this.stateTime = stateTime; }
+
 }

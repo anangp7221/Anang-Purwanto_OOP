@@ -1,10 +1,12 @@
 package com.anang.frontend.objects.enemies;
 
-import com.anang.frontend.objects.GameObject;
+import com.anang.frontend.objects.EntityShooter;
+import com.anang.frontend.objects.patterns.ShootingPattern;
+import com.anang.frontend.objects.patterns.entityStrategy.EntityMovementPattern;
 import com.anang.frontend.systems.AudioManager;
 import com.badlogic.gdx.graphics.Color;
 
-public abstract class Enemy extends GameObject {
+public abstract class Enemy extends EntityShooter {
     protected String name;
     protected int hp;
     protected int maxHp;
@@ -17,7 +19,17 @@ public abstract class Enemy extends GameObject {
         this.hp = maxHp;
     }
 
-    public static boolean takeDamage(int damage) {
+    // Konstruktor baru untuk mendukung Constructor Injection Strategy Pattern (Modul 9)
+    public Enemy(float x, float y, float width, float height, Color color, String name, int hp, long scoreValue,
+                 ShootingPattern shootingPattern, EntityMovementPattern movementPattern) {
+        super(x, y, width, height, 0, color, shootingPattern, movementPattern);
+        this.name = name;
+        this.maxHp = hp;
+        this.hp = hp;
+        this.scoreValue = scoreValue;
+    }
+
+    public boolean takeDamage(int damage) {
         boolean wasAlive = isAlive();
         this.hp -= damage;
         if (this.hp < 0) {
@@ -25,12 +37,10 @@ public abstract class Enemy extends GameObject {
         }
         System.out.println(name + " took " + damage + " damage! HP: " + this.hp + "/" + this.maxHp);
 
-        // Soal 9: Panggil destroy() jika HP habis (0)
+        // Panggil destroy() jika HP habis (0)
         if (wasAlive && this.hp == 0) {
             System.out.println(name + " was defeated!");
-
             AudioManager.getInstance().playEnemyDeathSfx();
-
             destroy();
             return true;
         }
@@ -53,8 +63,7 @@ public abstract class Enemy extends GameObject {
         return maxHp;
     }
 
-    // Method getter yang dibutuhkan oleh Test.java
-    public static long getScoreValue() {
+    public long getScoreValue() {
         return scoreValue;
     }
 }

@@ -6,6 +6,7 @@ import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.enemies.Enemy;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.anang.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 public class Bullet extends GameObject {
     private BulletType bulletType;
@@ -14,6 +15,9 @@ public class Bullet extends GameObject {
     private float angle = 90f;
     private boolean isPlayerBullet;
     private boolean grazed;
+
+    // Atribut baru untuk Strategy Pattern Trajektori Peluru (Modul 9)
+    private BulletMovementPattern movementPattern;
 
     // Constructor dengan kecepatan default (speed = 400f)
     public Bullet(float x, float y, BulletType bulletType, int damage) {
@@ -25,6 +29,7 @@ public class Bullet extends GameObject {
         this.angle = 90f;
         this.isPlayerBullet = true;
         this.grazed = false;
+        this.movementPattern = null;
     }
 
     // Constructor overload dengan kecepatan custom
@@ -37,6 +42,7 @@ public class Bullet extends GameObject {
         this.angle = (speed < 0) ? 270f : 90f;
         this.isPlayerBullet = true;
         this.grazed = false;
+        this.movementPattern = null;
     }
 
     public void init(float x, float y, float vx, float vy, BulletType bulletType, int damage, boolean isPlayerBullet) {
@@ -52,13 +58,21 @@ public class Bullet extends GameObject {
         this.active = true;
         this.stateTime = 0f;
         this.grazed = false;
+
+        // Reset movement pattern saat peluru didaur ulang oleh Object Pool
+        this.movementPattern = null;
     }
 
     @Override
     public void update(float delta) {
         super.update(delta);
-        this.x += vx * delta;
-        this.y += vy * delta;
+        // Delegasikan pergerakan ke movementPattern bila ada, atau gunakan gerak lurus bawaan
+        if (movementPattern != null) {
+            movementPattern.move(this, delta);
+        } else {
+            this.x += vx * delta;
+            this.y += vy * delta;
+        }
     }
 
     @Override
@@ -115,5 +129,14 @@ public class Bullet extends GameObject {
 
     public void setGrazed(boolean grazed) {
         this.grazed = grazed;
+    }
+
+    // Getter & Setter untuk BulletMovementPattern
+    public BulletMovementPattern getMovementPattern() {
+        return movementPattern;
+    }
+
+    public void setMovementPattern(BulletMovementPattern movementPattern) {
+        this.movementPattern = movementPattern;
     }
 }

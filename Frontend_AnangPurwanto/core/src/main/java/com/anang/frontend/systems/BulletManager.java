@@ -6,6 +6,7 @@ import com.anang.frontend.objects.bullets.Bullet;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.anang.frontend.objects.patterns.bulletStrategy.HomingBulletMovement;
 
 import java.util.*;
 
@@ -14,6 +15,7 @@ public class BulletManager {
     private Queue<Bullet> enemyBulletPool;
     private List<Bullet> activePlayerBullets;
     private List<Bullet> activeEnemyBullets;
+    private List<GameObject> entities;
 
     public BulletManager() {
         this.playerBulletPool = new LinkedList<>();
@@ -23,37 +25,54 @@ public class BulletManager {
     }
 
     // Peminjaman bullet Pemain dari Pool (5 poin)
-    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage) {
+    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage, String spriteKey) { // Tambahin String spriteKey sebagai parameter
+        String key = (spriteKey != null) ? spriteKey : "bullet_amulet"; // Tambahkan variabel String lokal key
         Bullet bullet;
         if (!playerBulletPool.isEmpty()) {
             bullet = playerBulletPool.poll();
-            bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, true);
+            bullet.init(x, y, vx, vy, BulletType.AMULET, damage, true);
+            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key)); // Tambahkan setSprite menggunakan key
         } else {
-            bullet = EntityFactory.createPlayerBullet(x, y, damage);
-            bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, true);
+            bullet = EntityFactory.createPlayerBullet(x, y, damage, key); // Tambahkan key sebagai argumen ke-4
+            bullet.init(x, y, vx, vy, BulletType.AMULET, damage, true);
         }
         activePlayerBullets.add(bullet);
         return bullet;
     }
 
+    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage) {
+        return spawnPlayerBullet(x, y, vx, vy, damage, "bullet_amulet");
+    }
+
     // Peminjaman bullet Musuh dari Pool (5 poin)
-    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
+    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage, String spriteKey) { // Tambahin String spriteKey sebagai parameter
+        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku"; // Tambahkan variabel String lokal key
         Bullet bullet;
         if (!enemyBulletPool.isEmpty()) {
             bullet = enemyBulletPool.poll();
-            bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, false);
+            bullet.init(x, y, vx, vy, BulletType.DANMAKU, damage, false);
+            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key)); // Tambahkan setSprite menggunakan key
         } else {
-            bullet = EntityFactory.createEnemyBullet(x, y, damage);
-            bullet.init(x, y, vx, vy, BulletType.DEFAULT, damage, false);
+            bullet = EntityFactory.createEnemyBullet(x, y, damage, key); // Tambahkan key sebagai argumen ke-4
+            bullet.init(x, y, vx, vy, BulletType.DANMAKU, damage, false);
         }
         activeEnemyBullets.add(bullet);
         return bullet;
+    }
+
+    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
+        return spawnEnemyBullet(x, y, vx, vy, damage, "bullet_danmaku");
     }
 
     public void update(float delta, float screenWidth, float screenHeight) {
         java.util.Iterator<Bullet> playerIter = activePlayerBullets.iterator();
         while (playerIter.hasNext()) {
             Bullet bullet = playerIter.next();
+
+            if (entities != null && bullet.getMovementPattern() instanceof HomingBulletMovement homing && homing.getEntities() == null) {
+                homing.setEntities(entities);
+            }
+
             bullet.update(delta);
             if (bullet.isOffScreen(screenWidth, screenHeight) || bullet.isDestroyed()) {
                 bullet.destroy();
@@ -72,6 +91,9 @@ public class BulletManager {
                 enemyBulletPool.offer(bullet);
             }
         }
+
+
+
     }
 
     // Eksekusi Spell Card (Bomb): Hapus seluruh peluru musuh aktif dan ubah menjadi drop item POINT!
@@ -128,4 +150,8 @@ public class BulletManager {
     public int getEnemyPoolSize() {
         return enemyBulletPool.size();
     }
+
+    public List<GameObject> getEntities() { return entities; }
+    public void setEntities(List<GameObject> entities) { this.entities = entities; }
+
 }
