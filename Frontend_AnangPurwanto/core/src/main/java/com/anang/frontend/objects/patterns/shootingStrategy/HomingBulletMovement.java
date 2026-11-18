@@ -1,8 +1,9 @@
-package com.anang.frontend.objects.patterns.bulletStrategy;
+package com.anang.frontend.objects.patterns.shootingStrategy;
 
 import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.bullets.Bullet;
 import com.anang.frontend.objects.enemies.Enemy;
+import com.anang.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public class HomingBulletMovement implements BulletMovementPattern {
     private GameObject target;
     private List<GameObject> entities;
     private float turnSpeed;
-    private float maxHomingDuration = 0.8f; // Authentic EoSD homing window
+    private float maxHomingDuration; // Authentic EoSD homing window
 
     public HomingBulletMovement(GameObject target, float turnSpeed) {
         this(target, null, turnSpeed, 0.8f);
@@ -52,15 +53,13 @@ public class HomingBulletMovement implements BulletMovementPattern {
         if (bullet == null) return;
 
         // 1. Determine active target:
-        // Priority A: Fixed target if specified and alive/active
-        // Priority B: Dynamically acquire nearest living Enemy from entities list
         GameObject activeTarget = target;
-        if (activeTarget == null || activeTarget.isDestroyed() || !activeTarget.isActive()) {
+        if (activeTarget == null || activeTarget.isDestroyed()) {
             if (entities != null) {
                 GameObject nearest = null;
                 float minDistanceSq = Float.MAX_VALUE;
                 for (GameObject obj : entities) {
-                    if (obj instanceof Enemy enemy && !enemy.isDestroyed() && enemy.isActive() && enemy.isAlive()) {
+                    if (obj instanceof Enemy enemy && !enemy.isDestroyed() && enemy.isAlive()) {
                         float dx = enemy.getX() - bullet.getX();
                         float dy = enemy.getY() - bullet.getY();
                         float distSq = dx * dx + dy * dy;
@@ -77,10 +76,10 @@ public class HomingBulletMovement implements BulletMovementPattern {
         // 2. EoSD Homing Window: Home for first maxHomingDuration (e.g. 0.8s)
         boolean isHomingActive = (bullet.getStateTime() <= maxHomingDuration);
 
-        if (isHomingActive && activeTarget != null && !activeTarget.isDestroyed() && activeTarget.isActive()) {
+        if (isHomingActive && activeTarget != null && !activeTarget.isDestroyed()) {
             float targetAngle = (float) Math.toDegrees(Math.atan2(
-                    activeTarget.getY() - bullet.getY(),
-                    activeTarget.getX() - bullet.getX()
+                activeTarget.getY() - bullet.getY(),
+                activeTarget.getX() - bullet.getX()
             ));
             float diff = (targetAngle - bullet.getAngle()) % 360f;
             if (diff > 180f) diff -= 360f;

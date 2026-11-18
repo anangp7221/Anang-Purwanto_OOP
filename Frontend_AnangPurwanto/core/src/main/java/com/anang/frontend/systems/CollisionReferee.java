@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CollisionReferee {
+    private int defeatCounter = 0;
+    private int itemDropCount = 0;
+
     public void resolveCollisions(Player player, List<GameObject> entities, BulletManager bulletManager) {
         if (player == null || entities == null || bulletManager == null) return;
 
@@ -22,14 +25,24 @@ public class CollisionReferee {
             if (bullet.isDestroyed()) continue;
             for (GameObject entity : entities) {
                 if (entity instanceof Enemy enemy && !enemy.isDestroyed()) {
-                    if (bullet.getCoreHitbox().overlaps(enemy.getCoreHitbox())) {
-                        boolean defeated = enemy.takeDamage(bullet.getDamage());
+                    if (bullet.getShotHitbox().overlaps(enemy.getShotHitbox())) {
                         bullet.destroy();
-
-                        if (defeated) {
-                            player.addScore(enemy.getScoreValue());
-                            Item powerItem = EntityFactory.createItem(enemy.getX(), enemy.getY(), ItemType.POWER);
-                            newDrops.add(powerItem);
+                        if (enemy.isDamageable()) {
+                            boolean defeated = enemy.takeDamage(bullet.getDamage());
+                            if (defeated) {
+                                player.addScore(enemy.getScoreValue());
+                                ItemType dropType = null;
+                                if (enemy.getItemDrop() != null) {
+                                    dropType = enemy.getItemDrop();
+                                } else if (defeatCounter++ % 3 == 0) {
+                                    dropType = (itemDropCount++ % 2 == 0) ? ItemType.POWER : ItemType.POINT;
+                                }
+                                if (dropType != null) {
+                                    Item drop = EntityFactory.createItem(enemy.getX(), enemy.getY(), dropType);
+                                    newDrops.add(drop);
+                                    System.out.println("[CollisionReferee] Defeated " + enemy.getName() + "! Dropped " + dropType + " item at (" + enemy.getX() + ", " + enemy.getY() + ")");
+                                }
+                            }
                         }
                         break;
                     }
@@ -42,7 +55,8 @@ public class CollisionReferee {
         for (Bullet bullet : eBullets) {
             if (bullet.isDestroyed()) continue;
 
-            if (player.isAlive() && !player.isDestroyed()) {
+            // Ganti player.isAlive() dengan !player.isDestroyed()
+            if (!player.isDestroyed()) {
                 // Priority A: Direct Core Hitbox Collision
                 if (bullet.getCoreHitbox().overlaps(player.getCoreHitbox())) {
                     if (!player.isInvulnerable()) {
@@ -69,7 +83,7 @@ public class CollisionReferee {
                 if (item.getCoreHitbox().overlaps(player.getCoreHitbox()) || item.getCoreHitbox().overlaps(player.getGrazeHitbox())) {
                     player.collectItem(item);
                 }
-            } else if (entity instanceof Enemy enemy) {
+            } else if (entity instanceof Enemy enemy && enemy.isCollidable()) {
                 if (player.getCoreHitbox().overlaps(enemy.getCoreHitbox())) {
                     if (!player.isInvulnerable()) {
                         System.out.println("[CollisionReferee] CORE COLLISION! Player collided with " + enemy.getName() + "!");

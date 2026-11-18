@@ -5,6 +5,9 @@ import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 import com.anang.frontend.objects.patterns.ShootingPattern;
+import com.anang.frontend.objects.patterns.shootingStrategy.HomingBulletMovement;
+import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
+import com.anang.frontend.objects.patterns.shootingStrategy.CompositeShootingPattern;
 import com.anang.frontend.objects.patterns.shootingStrategy.FrontShot;
 import com.anang.frontend.objects.patterns.shootingStrategy.SideShot;
 import com.anang.frontend.objects.patterns.shootingStrategy.SpreadShot;
@@ -38,7 +41,7 @@ public class Player extends EntityShooter {
     private float shootCooldown = 5f / 60f; // 5 frame pada 60 FPS (12 tembakan/detik)
     private float shootTimer = shootCooldown;
     private float invulnerableTimer = 0f;
-    private float homingCooldown = 30f / 60f; // 30 frame (0.5s) atau 15 frame (0.25s)
+    private float homingCooldown = 30f / 60f;
     private float homingShootTimer = homingCooldown;
     private ShootingPattern mainShootingPattern;
     private ShootingPattern sideShootingPattern;
@@ -46,7 +49,7 @@ public class Player extends EntityShooter {
     // Observer list
     private List<GameObserver> observers = new ArrayList<>();
 
-    // TODO (6 poin): Terapkan Dynamic Strategy Swapping pada Player Reimu
+    // Terapkan Dynamic Strategy Swapping pada Player Reimu
     public void updatePowerStrategy() {
         float spreadAngle = focused ? 4f : 18f;
         float dualSpreadAngle = focused ? 3f : 12f;
@@ -58,65 +61,50 @@ public class Player extends EntityShooter {
         float normalSpeed = 720f;
         float homingSpeed = 500f;
 
-        // 2. Evaluasi jenjang nilai power pemain (Authentic Touhou 6 EoSD Power Ranks):
         if (power < 8) {
-            // Rank 1 (Power 0 - 7): 1 Tembakan Lurus Tengah
-            // TODO: Tetapkan Main Shooting Pattern sebagai FrontShot dengan normalSpeed dan DMG 48
             mainShootingPattern = new FrontShot(normalSpeed, 48);
-            // TODO: Tetapkan Side Shooting Pattern sebagai null
             sideShootingPattern = null;
             homingCooldown = 30f / 60f;
         } else if (power < 16) {
-            // Rank 2 (Power 8 - 15): 1 Tembakan Lurus + 2 Jimat Sayap Terpandu (Homing SideShot)
-            // TODO: Tetapkan Main Shooting Pattern sebagai FrontShot dengan normalSpeed dan DMG 48
             mainShootingPattern = new FrontShot(normalSpeed, 48);
-            // TODO: Tetapkan Side Shooting Pattern sebagai SideShot dengan homingSpeed, DMG 14, offset (sideHOffset, sideVOffset), sudut (leftAngle, rightAngle), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, 360f, "bullet_amulet_homing");
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
             homingCooldown = 30f / 60f;
         } else if (power < 32) {
-            // Rank 3 (Power 16 - 31): 2 Tembakan Kipas Lurus Rapat + 2 Jimat Sayap Terpandu
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 2 peluru, sudut dualSpreadAngle, DMG 30, horizontalSpacing 8f, serta null untuk movementPattern, target, dan spriteKey
-            mainShootingPattern = new SpreadShot(normalSpeed, 2, dualSpreadAngle, 30, 8f, null, null, null );
-            // TODO: Tetapkan Side Shooting Pattern sebagai SideShot dengan homingSpeed, DMG 14, offset (sideHOffset, sideVOffset), sudut (leftAngle, rightAngle), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, HomingBulletMovement (360f), "bullet_amulet_homing");
+            mainShootingPattern = new SpreadShot(normalSpeed, 2, dualSpreadAngle, 30, 8f, null, null, null);
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
             homingCooldown = 30f / 60f;
         } else if (power < 48) {
-            // Rank 4 (Power 32 - 47): 3 Tembakan Kipas Menyebar + 2 Jimat Sayap Terpandu
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 3 peluru, sudut spreadAngle, dan DMG 26
-            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26, 8f, null, null, null );
-            // TODO: Tetapkan Side Shooting Pattern sebagai SideShot dengan homingSpeed, DMG 14, offset (sideHOffset, sideVOffset), sudut (leftAngle, rightAngle), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, HomingBulletMovement (360f), "bullet_amulet_homing");
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26, 8f, null, null, null);
+            sideShootingPattern = new SideShot(homingSpeed, 14, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
             homingCooldown = 30f / 60f;
         } else if (power < 64) {
-            // Rank 5 (Power 48 - 63): 3 Tembakan Kipas + Jimat Terpandu (Cadence dipercepat ke 15 frames / 0.25s!)
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 3 peluru, sudut spreadAngle, dan DMG 26
-            // TODO: Tetapkan Side Shooting Pattern sebagai SideShot dengan homingSpeed, DMG 12, offset (sideHOffset, sideVOffset), sudut (leftAngle, rightAngle), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26, 8f, null, null, null);
+            sideShootingPattern = new SideShot(homingSpeed, 12, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing");
             homingCooldown = 15f / 60f;
         } else if (power < 80) {
-            // Rank 6 (Power 64 - 79): 3 Tembakan Kipas + 4 Jimat Terpandu (Composite Pattern)
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 3 peluru, sudut spreadAngle, dan DMG 26
-            // TODO: Tetapkan Side Shooting Pattern sebagai CompositeShootingPattern dengan 2 SideShot:
-            //       1) SideShot dengan homingSpeed, DMG 9, offset (sideHOffset, sideVOffset), sudut (leftAngle, rightAngle), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            //       2) SideShot dengan homingSpeed, DMG 12, offset (sideHOffset + 4f, sideVOffset), sudut (leftAngle + 30f, rightAngle - 30f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26, 8f, null, null, null);
+            sideShootingPattern = new CompositeShootingPattern(
+                new SideShot(homingSpeed, 9, sideHOffset, sideVOffset, leftAngle, rightAngle, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                new SideShot(homingSpeed, 12, sideHOffset + 4f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
             homingCooldown = 15f / 60f;
         } else if (power < 128) {
-            // Rank 7 & 8 (Power 80 - 127): 3 Tembakan Kipas + 4 Jimat Terpandu Sudut Rapat
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 3 peluru, sudut spreadAngle, dan DMG 26
-            // TODO: Tetapkan Side Shooting Pattern sebagai CompositeShootingPattern dengan 2 SideShot:
-            //       1) SideShot dengan homingSpeed, DMG 8, offset (sideHOffset, sideVOffset), sudut (leftAngle - 10f, rightAngle + 10f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            //       2) SideShot dengan homingSpeed, DMG 8, offset (sideHOffset + 4f, sideVOffset), sudut (leftAngle + 10f, rightAngle - 10f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
+            mainShootingPattern = new SpreadShot(normalSpeed, 3, spreadAngle, 26, 8f, null, null, null);
+            sideShootingPattern = new CompositeShootingPattern(
+                new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
             homingCooldown = 15f / 60f;
         } else {
-            // Rank 9 (Power 128 MAX): 4 Tembakan Kipas Berjarak + 6 Jimat Terpandu Maksimal
-            // TODO: Tetapkan Main Shooting Pattern sebagai SpreadShot dengan normalSpeed, 4 peluru, sudut spreadAngle * 1.2f, DMG 24, horizontalSpacing 16f, serta null untuk movementPattern, target, dan spriteKey
-            // TODO: Tetapkan Side Shooting Pattern sebagai CompositeShootingPattern dengan 3 SideShot:
-            //       1) SideShot dengan homingSpeed, DMG 8, offset (sideHOffset, sideVOffset), sudut (leftAngle - 10f, rightAngle + 10f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            //       2) SideShot dengan homingSpeed, DMG 8, offset (sideHOffset + 4f, sideVOffset), sudut (leftAngle + 10f, rightAngle - 10f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
-            //       3) SideShot dengan homingSpeed, DMG 8, offset (sideHOffset + 8f, sideVOffset), sudut (leftAngle + 30f, rightAngle - 30f), dualSides true; dengan movement bullet berupa HomingBulletMovement yang memiliki turnSpeed 360f; serta sprite "bullet_amulet_homing"
+            mainShootingPattern = new SpreadShot(normalSpeed, 4, spreadAngle * 1.2f, 24, 16f, null, null, null);
+            sideShootingPattern = new CompositeShootingPattern(
+                new SideShot(homingSpeed, 8, sideHOffset, sideVOffset, leftAngle - 10f, rightAngle + 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                new SideShot(homingSpeed, 8, sideHOffset + 4f, sideVOffset, leftAngle + 10f, rightAngle - 10f, true, new HomingBulletMovement(360f), "bullet_amulet_homing"),
+                new SideShot(homingSpeed, 8, sideHOffset + 8f, sideVOffset, leftAngle + 30f, rightAngle - 30f, true, new HomingBulletMovement(360f), "bullet_amulet_homing")
+            );
             homingCooldown = 15f / 60f;
         }
 
-        // 3. Pasang strategi komposit ke atribut superclass EntityShooter
         if (sideShootingPattern != null) {
             setShootingPattern(new CompositeShootingPattern(mainShootingPattern, sideShootingPattern));
         } else {
@@ -191,7 +179,7 @@ public class Player extends EntityShooter {
 
     @Override
     public void update(float delta) {
-        super.update(delta); // Memajukan stateTime dan movementPattern
+        super.update(delta);
         shootTimer += delta;
         homingShootTimer += delta;
 
@@ -203,6 +191,13 @@ public class Player extends EntityShooter {
         if (invulnerableTimer > 0f) {
             invulnerableTimer -= delta;
             if (invulnerableTimer < 0f) invulnerableTimer = 0f;
+        }
+    }
+
+    public void update(float delta, List<GameObject> entities, BulletManager bulletManager) {
+        update(delta);
+        if (bulletManager != null) {
+            shootBullet(bulletManager);
         }
     }
 
@@ -218,7 +213,7 @@ public class Player extends EntityShooter {
         float minX = 32;
         float maxX = 416 - width;
         float minY = 16;
-        float maxY = 560 - height;
+        float maxY = 464 - height;
 
         if (this.x < minX) this.x = minX;
         if (this.x > maxX) this.x = maxX;
@@ -286,11 +281,12 @@ public class Player extends EntityShooter {
 
     public void collectItem(Item item) {
         if (item == null) return;
-        String type = item.getItemType(); // Karena getItemType() mengembalikan String
+        String type = item.getItemType();
 
         if (type != null) {
             if (type.equalsIgnoreCase("power")) {
-                power = Math.min(100, power + 5);
+                power = Math.min(128, power + 5);
+                updatePowerStrategy();
                 notifyPowerChanged();
             } else if (type.equalsIgnoreCase("point")) {
                 addScore(1000);
@@ -305,7 +301,6 @@ public class Player extends EntityShooter {
         item.destroy();
     }
 
-    // Metode Pengelola Damage & Invulnerability (Modul 8/9)
     public boolean isInvulnerable() {
         return invulnerableTimer > 0f;
     }
@@ -329,6 +324,10 @@ public class Player extends EntityShooter {
                 System.out.println(name + " was defeated! Game Over.");
             }
         }
+    }
+
+    public void takeDamage(int damage) {
+        takeDamage(damage, null, null);
     }
 
     @Override
@@ -361,6 +360,35 @@ public class Player extends EntityShooter {
         }
     }
 
+    // --- Method Tambahan untuk Kompatibilitas Test.java ---
+    public int getSpellCards() {
+        return this.spellCards;
+    }
+
+    public long getScore() {
+        return this.score;
+    }
+
+    public void shoot(Enemy enemy) {
+        if (enemy != null && !enemy.isDestroyed()) {
+            int damage = 10 + power;
+            enemy.takeDamage(damage);
+            System.out.println(name + " shoots " + enemy.getName() + " dealing " + damage + " DMG!");
+            if (enemy.isDestroyed()) {
+                addScore(enemy.getScoreValue());
+            }
+        }
+    }
+
+    public void resetGame() {
+        this.hp = 100;
+        this.power = 15;
+        this.spellCards = 3;
+        this.score = 0;
+        this.invulnerableTimer = 0f;
+        this.active = true;
+    }
+
     public boolean isFocused() { return focused; }
     public void setFocused(boolean focused) { this.focused = focused; }
     public int getGrazeCount() { return grazeCount; }
@@ -374,6 +402,7 @@ public class Player extends EntityShooter {
     public int getPower() { return power; }
     public void setPower(int power) {
         this.power = power;
+        updatePowerStrategy();
         notifyPowerChanged();
     }
 

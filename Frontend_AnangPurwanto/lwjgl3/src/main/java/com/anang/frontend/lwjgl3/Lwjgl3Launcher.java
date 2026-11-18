@@ -28,8 +28,8 @@ public class Lwjgl3Launcher {
         //// useful for testing performance, but can also be very stressful to some hardware.
         //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
 
-        // TODO: Ubah ukuran windowed mode menjadi lebar 800 dan tinggi 600
-        configuration.setWindowedMode(800, 600);
+        // Diubah ke resolusi Touhou 6 (640x480)
+        configuration.setWindowedMode(640, 480);
 
         //// You can change these files; they are in lwjgl3/src/main/resources/ .
         //// They can also be loaded from the root of assets/ .

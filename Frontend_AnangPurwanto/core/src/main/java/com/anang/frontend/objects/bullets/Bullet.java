@@ -6,9 +6,12 @@ import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.enemies.Enemy;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.anang.frontend.objects.patterns.bulletStrategy.BulletMovementPattern;
 
 public class Bullet extends GameObject {
+    private static final float PLAYER_SHOT_HITBOX = 12f;
+
     private BulletType bulletType;
     private int damage;
     private float vx, vy;
@@ -93,6 +96,14 @@ public class Bullet extends GameObject {
             enemy.takeDamage(this.damage);
             destroy();
         }
+    }
+
+    public Rectangle getShotHitbox() {
+        if (!isPlayerBullet) {
+            return getCoreHitbox();
+        }
+        return new Rectangle(x + (width - PLAYER_SHOT_HITBOX) / 2f, y + (height - PLAYER_SHOT_HITBOX) / 2f,
+            PLAYER_SHOT_HITBOX, PLAYER_SHOT_HITBOX);
     }
 
     public BulletType getBulletType() {

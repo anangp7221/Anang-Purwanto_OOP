@@ -3,7 +3,6 @@ package com.anang.frontend.objects.enemies;
 import com.anang.frontend.objects.Collidable;
 import com.anang.frontend.objects.Player;
 import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
-import com.anang.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.badlogic.gdx.graphics.Color;
 import com.anang.frontend.objects.patterns.shootingStrategy.FrontShot;
 import com.anang.frontend.objects.patterns.entityStrategy.LinearEntityMovement;
@@ -18,6 +17,7 @@ public class Fairy extends Enemy {
     // Soal 6a: Constructor Posisi Default (8 parameter)
     public Fairy(String name, int hp) {
         super(name, 150f, 380f, 24f, 24f, 50f, Color.PINK, hp);
+        setShotHitboxSize(28f, 28f);
         setShootingPattern(new FrontShot(150f, 10));
         setMovementPattern(new LinearEntityMovement(0f, -40f));
     }
@@ -25,16 +25,18 @@ public class Fairy extends Enemy {
     // Soal 6b: Constructor Posisi Custom (8 parameter)
     public Fairy(float x, float y, String name, int hp) {
         super(name, x, y, 24f, 24f, 50f, Color.PINK, hp);
+        setShotHitboxSize(28f, 28f);
         setShootingPattern(new FrontShot(150f, 10));
         setMovementPattern(new LinearEntityMovement(0f, -40f));
     }
 
     public Fairy(float x, float y, String name, int hp, float shootDelay, float shootInterval, int maxShots) {
-        super(x, y, 24, 24, Color.PINK, name, hp, 500L);
+        super(name, x, y, 24f, 24f, 50f, Color.PINK, hp);
+        setShotHitboxSize(28f, 28f);
         this.shootDelay = shootDelay;
         this.shootInterval = shootInterval;
         this.maxShots = maxShots;
-        // TODO (2 poin): Suntikkan strategi bawaan FrontShot dan LinearEntityMovement
+        // Suntikkan strategi bawaan FrontShot dan LinearEntityMovement
         setShootingPattern(new FrontShot(150f, 10));
         setMovementPattern(new LinearEntityMovement(0f, -40f));
     }

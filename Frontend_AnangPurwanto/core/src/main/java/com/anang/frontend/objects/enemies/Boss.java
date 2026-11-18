@@ -5,7 +5,6 @@ import com.anang.frontend.objects.Player;
 import com.anang.frontend.objects.patterns.ShootingPattern;
 import com.anang.frontend.systems.BulletManager;
 import com.badlogic.gdx.graphics.Color;
-import com.anang.frontend.objects.patterns.ShootingPattern;
 import com.anang.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
 /*
@@ -17,24 +16,46 @@ import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
  *   dan Enemy diturunkan ke Fairy dan Boss.
  */
 public class Boss extends Enemy {
+    private boolean survivesAtZeroHp = false;
     private ShootingPattern shootingPattern = new SpreadShot(200f, 3, 30f);
 
     // Soal 7a: Constructor Posisi Default (8 parameter)
     public Boss(String name, int hp) {
         super(name, 380f, 400f, 64f, 64f, 30f, Color.BLUE, hp);
-        // TODO (2 poin): Suntikkan strategi bawaan Boss via setter
-        // 1. Tetapkan Shooting Pattern sebagai Spread Shot dengan speed 200f, 3 peluru, dan 30f spreadAngleDegerees).
+        setShotHitboxSize(48f, 56f);
+        // Tetapkan strategi bawaan Boss via setter
         setShootingPattern(new SpreadShot(200f, 3, 30f));
-        // 2. Tetapkan Shooting Pattern dengan Fixed Movement.
         setMovementPattern(new FixedMovement());
     }
 
     // Soal 7b: Constructor Posisi Custom (8 parameter)
     public Boss(float x, float y, String name, int hp) {
         super(name, x, y, 64f, 64f, 30f, Color.BLUE, hp);
+        setShotHitboxSize(48f, 56f);
         setShootingPattern(new SpreadShot(200f, 3, 30f));
         setMovementPattern(new FixedMovement());
     }
+
+    public void setLife(int life) {
+        this.hp = Math.max(0, life);
+        this.maxHp = this.hp;
+    }
+
+    @Override
+    public boolean takeDamage(int damage) {
+        if (!damageable) {
+            return false;
+        }
+        if (!survivesAtZeroHp) {
+            return super.takeDamage(damage);
+        }
+        this.hp = Math.max(0, this.hp - damage);
+        System.out.println(name + " took " + damage + " damage! HP: " + this.hp + "/" + this.maxHp);
+        return false;
+    }
+
+    public boolean isSurvivesAtZeroHp() { return survivesAtZeroHp; }
+    public void setSurvivesAtZeroHp(boolean survivesAtZeroHp) { this.survivesAtZeroHp = survivesAtZeroHp; }
 
     public void shootBullet(BulletManager bulletManager) {
         if (shootingPattern != null && !isDestroyed()) {

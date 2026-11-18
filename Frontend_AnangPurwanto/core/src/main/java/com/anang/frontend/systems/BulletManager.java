@@ -6,15 +6,15 @@ import com.anang.frontend.objects.bullets.Bullet;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.anang.frontend.objects.patterns.bulletStrategy.HomingBulletMovement;
+import com.anang.frontend.objects.patterns.shootingStrategy.HomingBulletMovement; // Diperbarui import-nya
 
 import java.util.*;
 
 public class BulletManager {
-    private Queue<Bullet> playerBulletPool;
-    private Queue<Bullet> enemyBulletPool;
-    private List<Bullet> activePlayerBullets;
-    private List<Bullet> activeEnemyBullets;
+    private final Queue<Bullet> playerBulletPool; // Diubah jadi final sesuai saran warning
+    private final Queue<Bullet> enemyBulletPool;
+    private final List<Bullet> activePlayerBullets;
+    private final List<Bullet> activeEnemyBullets;
     private List<GameObject> entities;
 
     public BulletManager() {
@@ -24,16 +24,16 @@ public class BulletManager {
         this.activeEnemyBullets = new ArrayList<>();
     }
 
-    // Peminjaman bullet Pemain dari Pool (5 poin)
-    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage, String spriteKey) { // Tambahin String spriteKey sebagai parameter
-        String key = (spriteKey != null) ? spriteKey : "bullet_amulet"; // Tambahkan variabel String lokal key
+    // Peminjaman bullet Pemain dari Pool (5 poin)[cite: 14]
+    public Bullet spawnPlayerBullet(float x, float y, float vx, float vy, int damage, String spriteKey) {
+        String key = (spriteKey != null) ? spriteKey : "bullet_amulet";
         Bullet bullet;
         if (!playerBulletPool.isEmpty()) {
             bullet = playerBulletPool.poll();
             bullet.init(x, y, vx, vy, BulletType.AMULET, damage, true);
-            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key)); // Tambahkan setSprite menggunakan key
+            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key));
         } else {
-            bullet = EntityFactory.createPlayerBullet(x, y, damage, key); // Tambahkan key sebagai argumen ke-4
+            bullet = EntityFactory.createPlayerBullet(x, y, damage, key);
             bullet.init(x, y, vx, vy, BulletType.AMULET, damage, true);
         }
         activePlayerBullets.add(bullet);
@@ -44,16 +44,16 @@ public class BulletManager {
         return spawnPlayerBullet(x, y, vx, vy, damage, "bullet_amulet");
     }
 
-    // Peminjaman bullet Musuh dari Pool (5 poin)
-    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage, String spriteKey) { // Tambahin String spriteKey sebagai parameter
-        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku"; // Tambahkan variabel String lokal key
+    // Peminjaman bullet Musuh dari Pool (5 poin)[cite: 14]
+    public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage, String spriteKey) {
+        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku";
         Bullet bullet;
         if (!enemyBulletPool.isEmpty()) {
             bullet = enemyBulletPool.poll();
             bullet.init(x, y, vx, vy, BulletType.DANMAKU, damage, false);
-            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key)); // Tambahkan setSprite menggunakan key
+            bullet.setSprite(AssetManager.getInstance().getTextureRegion(key));
         } else {
-            bullet = EntityFactory.createEnemyBullet(x, y, damage, key); // Tambahkan key sebagai argumen ke-4
+            bullet = EntityFactory.createEnemyBullet(x, y, damage, key);
             bullet.init(x, y, vx, vy, BulletType.DANMAKU, damage, false);
         }
         activeEnemyBullets.add(bullet);
@@ -62,6 +62,11 @@ public class BulletManager {
 
     public Bullet spawnEnemyBullet(float x, float y, float vx, float vy, int damage) {
         return spawnEnemyBullet(x, y, vx, vy, damage, "bullet_danmaku");
+    }
+
+    // Overload update dengan 1 parameter agar aman dipanggil dari Facade/GameLoop standar[cite: 14]
+    public void update(float delta) {
+        update(delta, 448f, 480f); // Menggunakan dimensi standar playfield Touhou (lebar x tinggi)
     }
 
     public void update(float delta, float screenWidth, float screenHeight) {
@@ -91,12 +96,9 @@ public class BulletManager {
                 enemyBulletPool.offer(bullet);
             }
         }
-
-
-
     }
 
-    // Eksekusi Spell Card (Bomb): Hapus seluruh peluru musuh aktif dan ubah menjadi drop item POINT!
+    // Eksekusi Spell Card (Bomb): Hapus seluruh peluru musuh aktif dan ubah menjadi drop item POINT![cite: 14]
     public void clearEnemyBullets(List<GameObject> entities) {
         Iterator<Bullet> eIter = activeEnemyBullets.iterator();
         while (eIter.hasNext()) {
@@ -115,7 +117,7 @@ public class BulletManager {
         clearEnemyBullets(null);
     }
 
-    // Pembersihan seluruh peluru pemain saat restart permainan
+    // Pembersihan seluruh peluru pemain saat restart permainan[cite: 14]
     public void clearPlayerBullets() {
         Iterator<Bullet> pIter = activePlayerBullets.iterator();
         while (pIter.hasNext()) {
