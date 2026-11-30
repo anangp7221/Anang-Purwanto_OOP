@@ -7,10 +7,10 @@ import com.anang.frontend.objects.BulletType;
 import com.anang.frontend.objects.bullets.Bullet;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.enemies.Fairy;
+import com.anang.frontend.objects.enemies.MeilingBoss;
+import com.anang.frontend.objects.enemies.Stage3Midboss;
 import com.anang.frontend.objects.items.Item;
 import com.anang.frontend.objects.items.ItemType;
-
-import static com.anang.frontend.objects.BulletType.AMULET;
 
 public class EntityFactory {
 
@@ -25,6 +25,26 @@ public class EntityFactory {
         Boss boss = new Boss(x, y, name, hp);
         Animation<TextureRegion> idleanim = AssetManager.getInstance().getAnimation("boss_idle");
         boss.setAnimation(idleanim);
+        return boss;
+    }
+
+    public static Stage3Midboss createStage3Midboss(float x, float y, String name, int hp) {
+        Stage3Midboss midboss = new Stage3Midboss(x, y, name, hp);
+        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("meiling_idle");
+        if (idleAnim == null) {
+            idleAnim = AssetManager.getInstance().getAnimation("boss_idle");
+        }
+        midboss.setAnimation(idleAnim);
+        return midboss;
+    }
+
+    public static MeilingBoss createMeilingBoss(float x, float y, String name, int hp) {
+        MeilingBoss boss = new MeilingBoss(x, y, name, hp);
+        Animation<TextureRegion> idleAnim = AssetManager.getInstance().getAnimation("meiling_idle");
+        if (idleAnim == null) {
+            idleAnim = AssetManager.getInstance().getAnimation("boss_idle");
+        }
+        boss.setAnimation(idleAnim);
         return boss;
     }
 
@@ -55,9 +75,9 @@ public class EntityFactory {
         return item;
     }
 
-    public static Bullet createEnemyBullet(float x, float y, int damage, String spriteKey) { // Tambahin String spriteKey sebagai parameter
-        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku"; // Tambahkan variabel String lokal key
-        TextureRegion sprite = AssetManager.getInstance().getTextureRegion(key); // Ganti "bullet_danmaku" menjadi key tadi
+    public static Bullet createEnemyBullet(float x, float y, int damage, String spriteKey) {
+        String key = (spriteKey != null) ? spriteKey : "bullet_danmaku";
+        TextureRegion sprite = AssetManager.getInstance().getTextureRegion(key);
         Bullet bullet = new Bullet(x, y, 0f, BulletType.DANMAKU, damage);
         bullet.setSprite(sprite);
         return bullet;
@@ -68,28 +88,13 @@ public class EntityFactory {
     }
 
     public static Bullet createPlayerBullet(float x, float y, int damage, String spriteKey) {
-        // TODO 1: Ambil TextureRegion untuk spriteKey melalui getTextureRegion dari
-        // AssetManager.getInstance(), lalu masukkan ke variabel lokal `sprite`.
         TextureRegion sprite = AssetManager.getInstance().getTextureRegion(spriteKey);
-
-        // TODO 2:
-        // Buat Bullet baru dengan x, y, BulletType.AMULET, dan damage;
-        // simpan pada variabel lokal `bullet`.
         Bullet bullet = new Bullet(x, y, BulletType.AMULET, damage);
-
-        // TODO 3:
-        // Pasang sprite pada bullet melalui bullet.setSprite(...).
         bullet.setSprite(sprite);
-
-        // TODO 4:
-        // Kembalikan bullet.
         return bullet;
     }
 
     public static Bullet createPlayerBullet(float x, float y, int damage) {
-        // TODO 5:
-        // Kembalikan hasil call function createPlayerBullet sebelumnya tapi dengan parameter spriteKey diganti dengan "bullet_amulet".
         return createPlayerBullet(x, y, damage, "bullet_amulet");
     }
-
 }

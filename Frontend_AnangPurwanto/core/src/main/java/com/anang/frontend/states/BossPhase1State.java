@@ -1,9 +1,9 @@
-// BossPhase1State.java
 package com.anang.frontend.states;
 
 import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.patterns.entityStrategy.EntityMovementPattern;
+import com.anang.frontend.systems.wave.WaveState;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -36,7 +36,7 @@ public class BossPhase1State extends NonSpellState {
 
     @Override
     protected float getIntroSeconds() {
-        return 1f;
+        return 0.65f;
     }
 
     @Override

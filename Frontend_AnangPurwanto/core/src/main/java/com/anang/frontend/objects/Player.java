@@ -3,12 +3,11 @@ package com.anang.frontend.objects;
 import com.anang.frontend.objects.bullets.Bullet;
 import com.anang.frontend.objects.enemies.Enemy;
 import com.anang.frontend.objects.items.Item;
-import com.anang.frontend.objects.items.ItemType;
 import com.anang.frontend.objects.patterns.ShootingPattern;
-import com.anang.frontend.objects.patterns.shootingStrategy.HomingBulletMovement;
 import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
 import com.anang.frontend.objects.patterns.shootingStrategy.CompositeShootingPattern;
 import com.anang.frontend.objects.patterns.shootingStrategy.FrontShot;
+import com.anang.frontend.objects.patterns.shootingStrategy.HomingBulletMovement;
 import com.anang.frontend.objects.patterns.shootingStrategy.SideShot;
 import com.anang.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.anang.frontend.observers.GameObserver;
@@ -314,12 +313,14 @@ public class Player extends EntityShooter {
         if (hp <= 0) {
             lives--;
             notifyLivesChanged();
-            if (lives >= 0) {
+            if (lives > 0) {
                 hp = 100;
                 invulnerableTimer = 3.0f;
                 notifyHpChanged();
                 System.out.println(name + " lost a life! Lives remaining: " + lives);
             } else {
+                lives = 0;
+                notifyLivesChanged();
                 destroy();
                 System.out.println(name + " was defeated! Game Over.");
             }
@@ -380,13 +381,27 @@ public class Player extends EntityShooter {
         }
     }
 
+    public void resetPosition(float x, float y) {
+        this.x = x;
+        this.y = y;
+    }
+
     public void resetGame() {
         this.hp = 100;
+        this.lives = 3;
         this.power = 15;
         this.spellCards = 3;
         this.score = 0;
+        this.grazeCount = 0;
         this.invulnerableTimer = 0f;
         this.active = true;
+        updatePowerStrategy();
+        notifyHpChanged();
+        notifyLivesChanged();
+        notifyPowerChanged();
+        notifySpellCardsChanged();
+        notifyScoreChanged();
+        notifyGrazeChanged();
     }
 
     public boolean isFocused() { return focused; }

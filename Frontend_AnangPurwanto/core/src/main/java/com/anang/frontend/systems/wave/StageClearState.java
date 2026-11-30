@@ -1,41 +1,48 @@
 package com.anang.frontend.systems.wave;
 
-import com.anang.frontend.objects.GameObject;
-import com.anang.frontend.systems.BulletManager;
-import com.anang.frontend.ui.GameHUD;
-import com.anang.frontend.objects.Player;
-
-import java.util.List;
+import com.anang.frontend.objects.enemies.Boss;
 
 public class StageClearState implements WaveState {
-    private float timer = 0f;
-    private float duration = 3.0f; // Durasi layar Stage Clear tampil sebelum lanjut/keluar
-    private boolean finished = false;
+    private final boolean finalStage;
+    private boolean transitionedToStage3 = false;
 
-    @Override
-    public void enter() {
-        timer = 0f;
-        finished = false;
-        System.out.println("[StageClearState] STAGE CLEAR! Congratulations!");
+    public StageClearState() {
+        this(false);
+    }
+
+    public StageClearState(boolean finalStage) {
+        this.finalStage = finalStage;
     }
 
     @Override
-    public void update(float delta, Player player, List<GameObject> entities, BulletManager bulletManager, GameHUD hud, LevelWaveManager context) {
-        if (finished) return;
-        timer += delta;
-        if (timer >= duration) {
-            finished = true;
-            System.out.println("[StageClearState] Stage clear transition finished.");
+    public void onEnter(LevelWaveManager manager) {
+        if (manager == null) return;
+
+        Boss boss = manager.getBoss();
+        if (boss != null && !boss.isDestroyed()) {
+            boss.destroy();
+        }
+        manager.setBoss(null);
+
+        if (manager.getBulletManager() != null) {
+            manager.getBulletManager().clearEnemyBullets();
+        }
+
+        if (finalStage) {
+            System.out.println("=== STAGE 3 CLEAR! ===");
+        } else {
+            System.out.println("=== STAGE 1 CLEAR! Proceeding to Stage 3... ===");
         }
     }
 
     @Override
-    public void exit() {
-        System.out.println("[StageClearState] Exiting Stage Clear state.");
+    public void update(LevelWaveManager manager, float delta) {
+        if (manager == null || finalStage || transitionedToStage3) return;
+        transitionedToStage3 = true;
+        manager.startStage3();
     }
 
-    @Override
-    public boolean isFinished() {
-        return finished;
+    public boolean isFinalStage() {
+        return finalStage;
     }
 }

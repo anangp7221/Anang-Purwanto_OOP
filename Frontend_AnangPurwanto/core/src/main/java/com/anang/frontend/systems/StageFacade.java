@@ -1,142 +1,157 @@
 package com.anang.frontend.systems;
 
-import com.anang.frontend.objects.GameObject;
-import com.anang.frontend.objects.Player;
-import com.anang.frontend.systems.wave.FairyWaveState;
-import com.anang.frontend.systems.wave.LevelWaveManager;
-import com.anang.frontend.systems.wave.StageClearState;
-import com.anang.frontend.systems.wave.WaveState;
-import com.anang.frontend.objects.enemies.Fairy;
-import com.anang.frontend.ui.GameHUD;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.anang.frontend.commands.Command;
+import com.anang.frontend.commands.InputHandler;
+import com.anang.frontend.objects.GameObject;
+import com.anang.frontend.objects.Player;
+import com.anang.frontend.objects.enemies.MeilingBoss;
+import com.anang.frontend.observers.GameObserver;
+import com.anang.frontend.systems.wave.LevelWaveManager;
+import com.anang.frontend.systems.wave.StageClearState;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class StageFacade {
-    private Player player;
-    private List<GameObject> entities;
-    private BulletManager bulletManager;
-    private CollisionReferee collisionReferee;
-    private GameHUD hud;
+    private static final float PLAYFIELD_WIDTH = 416f;
+    private static final float PLAYFIELD_HEIGHT = 464f;
+    private static final float PLAYER_START_X = 200f;
+    private static final float PLAYER_START_Y = 50f;
+
+    private final List<GameObject> entities = new ArrayList<>();
+    private final BulletManager bulletManager = new BulletManager();
+    private final CollisionReferee collisionReferee = new CollisionReferee();
+    private final InputHandler inputHandler = new InputHandler();
+    private final Player player;
     private LevelWaveManager waveManager;
-    private boolean gameOver = false;
-    private boolean stageClear = false;
+    private boolean gameOverHandled = false;
+    private boolean stage3Mode = false;
 
-    public StageFacade(GameHUD hud) {
-        this.hud = hud;
-        initStage();
+    public StageFacade(GameObserver hud) {
+        this.player = EntityFactory.createPlayer(PLAYER_START_X, PLAYER_START_Y, "Reimu Hakurei", 100, 0, 3);
+        if (hud != null) {
+            this.player.addObserver(hud);
+        }
+        this.entities.add(this.player);
+        this.bulletManager.setEntities(this.entities);
+        this.inputHandler.setEntities(this.entities);
+        this.waveManager = new LevelWaveManager(this.entities, this.bulletManager, this.player);
     }
 
-    public StageFacade() {
-        this(new GameHUD());
-    }
-
-    private void initStage() {
-        this.player = new Player(320f, 80f, "Reimu Hakurei", 100, 15, 3);
-        this.entities = new ArrayList<>();
-        this.bulletManager = new BulletManager();
-        this.collisionReferee = new CollisionReferee();
-        this.waveManager = new LevelWaveManager();
-        this.gameOver = false;
-        this.stageClear = false;
-
-        setupDefaultWaves();
-    }
-
-    private void setupDefaultWaves() {
-        FairyWaveState wave1 = new FairyWaveState("Wave 1 - Fairy Squad");
-        wave1.addSpawnEvent(1.0f, new Fairy(200f, 500f, "Red Fairy A", 100));
-        wave1.addSpawnEvent(2.0f, new Fairy(440f, 500f, "Red Fairy B", 100));
-
-        waveManager.changeState(wave1);
+    public void startStage3() {
+        stage3Mode = true;
+        gameOverHandled = false;
+        entities.clear();
+        bulletManager.clearEnemyBullets();
+        bulletManager.clearPlayerBullets();
+        if (player != null) {
+            player.resetPosition(PLAYER_START_X, PLAYER_START_Y);
+            entities.add(player);
+        }
+        if (waveManager == null) {
+            waveManager = new LevelWaveManager(entities, bulletManager, player);
+        }
+        waveManager.startStage3();
     }
 
     public void update(float delta) {
-        if (gameOver || stageClear) return;
-
-        // 1. Player update
-        player.update(delta, entities, bulletManager);
-
-        // 2. Update Entities
-        for (GameObject obj : entities) {
-            obj.update(delta);
+        if (isGameOver()) {
+            if (!gameOverHandled) {
+                gameOverHandled = true;
+                bulletManager.clearEnemyBullets(entities);
+            }
+            return;
         }
 
-        // 3. Update Bullets
-        bulletManager.update(delta);
-
-        // 4. Update Wave Manager
-        WaveState current = waveManager.getCurrentState();
-        if (current != null) {
-            current.update(delta, player, entities, bulletManager, hud, waveManager);
-            if (current.isFinished()) {
-                if (current instanceof FairyWaveState) {
-                    waveManager.changeState(new StageClearState());
-                    stageClear = true;
+        if (!isStageClear()) {
+            List<Command> commands = inputHandler.handleInput(delta);
+            if (commands != null) {
+                for (Command cmd : commands) {
+                    if (cmd != null) {
+                        cmd.execute(player, bulletManager);
+                    }
                 }
             }
         }
 
-        // 5. Resolusi Tabrakan
-        collisionReferee.resolveCollisions(player, entities, bulletManager);
-
-        // 6. Cek status Game Over
-        if (player.isDestroyed() || player.getHp() <= 0) {
-            gameOver = true;
+        if (waveManager != null) {
+            waveManager.update(delta);
         }
 
-        // 7. Bersihkan objek mati
-        entities.removeIf(GameObject::isDestroyed);
+        updateAndClean(entities, delta, PLAYFIELD_WIDTH, PLAYFIELD_HEIGHT);
+        bulletManager.update(delta, PLAYFIELD_WIDTH, PLAYFIELD_HEIGHT);
+        collisionReferee.resolveCollisions(player, entities, bulletManager);
     }
 
     public void render(SpriteBatch batch) {
-        // Render Player
-        if (player != null) {
-            player.render(batch);
-        }
-
-        // Render Bullets
-        if (bulletManager != null) {
-            bulletManager.render(batch);
-        }
-
-        // Render Entities (Enemies, Items, dll)
-        if (entities != null) {
-            for (GameObject obj : entities) {
-                if (!obj.isDestroyed()) {
-                    obj.render(batch);
-                }
+        for (GameObject entity : entities) {
+            if (!entity.isDestroyed()) {
+                entity.render(batch);
             }
         }
+        bulletManager.render(batch);
     }
 
     public void renderOverlay(ShapeRenderer shapeRenderer) {
-        if (player != null && shapeRenderer != null) {
+        if (player != null && !player.isDestroyed() && !isGameOver()) {
             player.renderFocusIndicator(shapeRenderer);
         }
     }
 
-    public void restart() {
-        initStage();
-        if (bulletManager != null) {
-            bulletManager.clearPlayerBullets();
-            bulletManager.clearEnemyBullets();
+    public MeilingBoss getActiveMeilingBoss() {
+        if (waveManager != null && waveManager.getBoss() instanceof MeilingBoss meiling && !meiling.isDestroyed()) {
+            return meiling;
         }
+        for (GameObject entity : entities) {
+            if (entity instanceof MeilingBoss meiling && !meiling.isDestroyed()) {
+                return meiling;
+            }
+        }
+        return null;
     }
 
     public boolean isGameOver() {
-        return gameOver;
+        return player == null || player.isDestroyed();
     }
 
     public boolean isStageClear() {
-        return stageClear;
+        return waveManager != null
+            && waveManager.getCurrentState() instanceof StageClearState clearState
+            && clearState.isFinalStage();
     }
 
-    public Player getPlayer() { return player; }
-    public List<GameObject> getEntities() { return entities; }
-    public BulletManager getBulletManager() { return bulletManager; }
-    public GameHUD getHud() { return hud; }
-    public LevelWaveManager getWaveManager() { return waveManager; }
+    public long getScore() {
+        return player != null ? player.getScore() : 0L;
+    }
+
+    public void restart() {
+        gameOverHandled = false;
+        entities.clear();
+        bulletManager.clearEnemyBullets();
+        bulletManager.clearPlayerBullets();
+        if (player != null) {
+            player.resetGame();
+            player.resetPosition(PLAYER_START_X, PLAYER_START_Y);
+            entities.add(player);
+        }
+        waveManager = new LevelWaveManager(entities, bulletManager, player);
+        if (stage3Mode) {
+            waveManager.startStage3();
+        }
+    }
+
+    public <T extends GameObject> void updateAndClean(List<T> list, float delta, float screenWidth, float screenHeight) {
+        Iterator<T> iterator = list.iterator();
+        while (iterator.hasNext()) {
+            T entity = iterator.next();
+            entity.update(delta);
+
+            if (entity.isOffScreen(screenWidth, screenHeight) || entity.isDestroyed()) {
+                iterator.remove();
+            }
+        }
+    }
 }

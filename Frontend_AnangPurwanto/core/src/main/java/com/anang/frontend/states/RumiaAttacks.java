@@ -49,11 +49,11 @@ public final class RumiaAttacks {
     public static Attack layeredLines(GameObject player) {
         Attack attack = new Attack("Sub12 Layered Aimed Lines");
         for (int k = 0; k < 7; k++) {
-            attack.at(frames(12 + 8 * k),
+            attack.at(frames(10 + 7 * k),
                 aimedFan(player, pxPerSec(4.0f), 1, 0f, (k % 2 == 0) ? RED : DARK_RED)
                     .withLayers(10, pxPerSec(zunSlowestLayer(4.0f, 1.0f, 10))));
         }
-        return attack.thenRest(frames(120));
+        return attack.thenRest(frames(75));
     }
 
     public static Attack alternatingRings(GameObject player) {
@@ -63,17 +63,17 @@ public final class RumiaAttacks {
             RingShot ring = (k % 2 == 0)
                 ? new RingShot(pxPerSec(twelveWaySpeeds[k / 2]), 12, DAMAGE, SPAWN_NORMAL)
                 : new RingShot(pxPerSec(3.0f), 16, DAMAGE, SPAWN_FAST);
-            attack.at(frames(60 + 8 * k), ring.aimedAt(player).withSpriteKey(BLUE));
+            attack.at(frames(35 + 7 * k), ring.aimedAt(player).withSpriteKey(BLUE));
         }
-        return attack.thenRest(frames(120));
+        return attack.thenRest(frames(75));
     }
 
     public static Attack riceSpear(GameObject player) {
         return new Attack("Sub14 Rice Spear")
-            .at(frames(80), aimedFan(player, pxPerSec(5.0f), 3, 3.75f, RED, SPAWN_SLOW)
+            .at(frames(45), aimedFan(player, pxPerSec(5.0f), 3, 3.75f, RED, SPAWN_SLOW)
                 .withLayers(16, pxPerSec(zunSlowestLayer(5.0f, 1.0f, 16))))
-            .at(frames(110), new RingShot(pxPerSec(2.0f), 16, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(BLUE))
-            .thenRest(frames(90));
+            .at(frames(70), new RingShot(pxPerSec(2.0f), 16, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(BLUE))
+            .thenRest(frames(60));
     }
 
     public static Attack whip(GameObject player, boolean mirrored) {
@@ -85,35 +85,35 @@ public final class RumiaAttacks {
                 aimedFan(player, pxPerSec(1.0f + 0.25f * i), 1, 0f, GREEN)
                     .withAngleOffset(sign * -eclOffset));
         }
-        return attack.thenRest(frames(120));
+        return attack.thenRest(frames(75));
     }
 
     public static Attack laserFan(GameObject player) {
         Attack attack = new Attack("Sub18 Laser Fan")
-            .at(frames(12), aimedFan(player, pxPerSec(3.0f), 2, eclDeg(0.09817477f), GREEN)
+            .at(frames(10), aimedFan(player, pxPerSec(3.0f), 2, eclDeg(0.09817477f), GREEN)
                 .withLayers(8, pxPerSec(zunSlowestLayer(3.0f, 1.0f, 8))));
         for (int k = 0; k < 6; k++) {
-            attack.at(frames(20 + 8 * k), laserStandIn(player));
+            attack.at(frames(18 + 7 * k), laserStandIn(player));
         }
-        return attack.thenRest(frames(224 - 60));
+        return attack.thenRest(frames(120));
     }
 
     public static Attack tripleRings(GameObject player) {
         return new Attack("Sub19 Triple Aimed Rings")
-            .at(frames(60), new RingShot(pxPerSec(2.0f), 36, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(GREEN))
-            .at(frames(90), new RingShot(pxPerSec(2.6f), 28, DAMAGE, SPAWN_FAST).aimedAt(player).withSpriteKey(GREEN))
-            .at(frames(120), new RingShot(pxPerSec(2.0f), 36, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(GREEN))
-            .thenRest(frames(120));
+            .at(frames(35), new RingShot(pxPerSec(2.0f), 36, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(GREEN))
+            .at(frames(60), new RingShot(pxPerSec(2.6f), 28, DAMAGE, SPAWN_FAST).aimedAt(player).withSpriteKey(GREEN))
+            .at(frames(85), new RingShot(pxPerSec(2.0f), 36, DAMAGE, SPAWN_NORMAL).aimedAt(player).withSpriteKey(GREEN))
+            .thenRest(frames(75));
     }
 
     public static Attack oddEvenFans(GameObject player) {
         Attack attack = new Attack("Sub20 Odd/Even Aimed Fans");
         int[] ways = {8, 9, 10};
         for (int k = 0; k < ways.length; k++) {
-            attack.at(frames(60 + 20 * k), aimedFan(player, pxPerSec(3.0f), ways[k], 15f, YELLOW, SPAWN_SLOW)
+            attack.at(frames(35 + 16 * k), aimedFan(player, pxPerSec(3.0f), ways[k], 15f, YELLOW, SPAWN_SLOW)
                 .withLayers(2, pxPerSec(zunSlowestLayer(3.0f, 1.0f, 2))));
         }
-        return attack.thenRest(frames(120));
+        return attack.thenRest(frames(75));
     }
 
     public static Attack pairWhip(GameObject player, boolean mirrored) {
@@ -126,7 +126,7 @@ public final class RumiaAttacks {
                 aimedFan(player, pxPerSec(1.0f + 0.25f * i), 2, step, GREEN)
                     .withAngleOffset(sign * -eclOffset));
         }
-        return attack.thenRest(frames(120));
+        return attack.thenRest(frames(75));
     }
 
     private static SpreadShot laserStandIn(GameObject player) {
@@ -151,7 +151,7 @@ public final class RumiaAttacks {
                 }
             }
         }
-        return attack.thenRest(frames(100));
+        return attack.thenRest(frames(65));
     }
 
     public static Attack demarcationRings(GameObject player) {
@@ -159,11 +159,11 @@ public final class RumiaAttacks {
         String[] colors = {BLUE, GREEN, RED};
         float[] firstRingTurn = {90f, -90f, 90f};
         for (int k = 0; k < 3; k++) {
-            float time = frames(60 * k);
+            float time = frames(45 * k);
             attack.at(time, demarcationRing(player, colors[k], 0f, firstRingTurn[k]))
                 .at(time, demarcationRing(player, colors[k], eclDeg(0.19634955f), -firstRingTurn[k]));
         }
-        return attack.thenRest(frames(60));
+        return attack.thenRest(frames(45));
     }
 
     public static Attack demarcationStreams(GameObject player) {
@@ -179,7 +179,7 @@ public final class RumiaAttacks {
                 }
             }
         }
-        return attack.thenRest(frames(60));
+        return attack.thenRest(frames(45));
     }
 
     private static RingShot demarcationRing(GameObject player, String color, float eclOffsetDegrees, float eclTurnDegrees) {

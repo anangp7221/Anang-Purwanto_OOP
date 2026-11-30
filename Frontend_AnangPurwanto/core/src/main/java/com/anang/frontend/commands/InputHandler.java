@@ -43,15 +43,10 @@ public class InputHandler {
         activeCommands.clear();
         if (Gdx.input == null) return activeCommands;
 
-        // 1. Focus Mode Toggle (Shift Kiri atau Kanan) (3 poin)
-        // TODO:
-        // - Cek apakah tombol keyFocus atau SHIFT_RIGHT sedang ditekan (isKeyPressed).
-        // - Simpan ke variabel boolean `isFocusHeld`.
-        // - Tambahkan (add) ke activeCommands: jika isFocusHeld maka focusOn, jika tidak maka focusOff.
         boolean isFocusHeld = Gdx.input.isKeyPressed(keyFocus) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT);
 
         // 1. Focus Mode (Shift)
-        if (Gdx.input.isKeyPressed(keyFocus) || Gdx.input.isKeyPressed(Input.Keys.SHIFT_RIGHT)) {
+        if (isFocusHeld) {
             activeCommands.add(focusOn);
         } else {
             activeCommands.add(focusOff);
@@ -85,9 +80,8 @@ public class InputHandler {
 
         float speedMult = isFocusHeld ? 0.45f : 1.0f;
 
-
         if (dx != 0 || dy != 0) {
-            moveCommand.set(dx * delta * speedMult, dy * delta * speedMult);
+            moveCommand.set(dx * speedMult, dy * speedMult);
             activeCommands.add(moveCommand);
         }
 

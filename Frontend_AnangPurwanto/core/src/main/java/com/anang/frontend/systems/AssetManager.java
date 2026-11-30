@@ -54,7 +54,7 @@ public class AssetManager {
     }
 
     public void registerAnimationFromSheet(String key, String filename, int tileWidth, int tileHeight, int row, int startCol, int numFrames, float frameDuration) {
-        registerAnimationFromSheet(key, filename, tileWidth, tileHeight, row, 0, numFrames, frameDuration, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet(key, filename, tileWidth, tileHeight, row, startCol, numFrames, frameDuration, Animation.PlayMode.LOOP);
     }
 
     public void registerAnimationFromSheet(String key, String filename, int tileWidth, int tileHeight, int row, int startCol, int numFrames, float frameDuration, Animation.PlayMode playMode) {
@@ -119,6 +119,11 @@ public class AssetManager {
         registerAnimationFromSheet("boss_idle", "rumia.png", 64, 64, 0, 0, 4, 0.12f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("boss_left", "rumia.png", 64, 64, 1, 0, 4, 0.2f, Animation.PlayMode.REVERSED);
         registerAnimationFromSheet("boss_right", "rumia.png", 64, 64, 2, 0, 4, 0.15f, Animation.PlayMode.NORMAL);
+
+        // Animasi Hong Meiling (meiling.png: 256x200 -> 8 kolom x 5 baris, tiap tile 32x40)
+        registerAnimationFromSheet("meiling_idle", "meiling.png", 32, 40, 1, 0, 4, 0.14f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("meiling_left", "meiling.png", 32, 40, 2, 0, 4, 0.12f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("meiling_right", "meiling.png", 32, 40, 2, 4, 4, 0.12f, Animation.PlayMode.LOOP);
 
         registerAnimationFromSheet("fairy_idle_red", "fairy.png", 32, 32, 1, 0, 8, 0.125f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("fairy_idle_blue", "fairy.png", 32, 32, 0, 0, 8, 0.125f, Animation.PlayMode.LOOP);

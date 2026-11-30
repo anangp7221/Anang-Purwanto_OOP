@@ -7,6 +7,7 @@ import com.anang.frontend.systems.BulletManager;
 import com.badlogic.gdx.graphics.Color;
 import com.anang.frontend.objects.patterns.shootingStrategy.SpreadShot;
 import com.anang.frontend.objects.patterns.entityStrategy.FixedMovement;
+
 /*
  * Penjelasan Tipe Inheritance (Soal 7):
  * Tipe inheritance yang terbentuk dari GameObject -> Enemy -> Fairy/Boss adalah
@@ -39,6 +40,10 @@ public class Boss extends Enemy {
     public void setLife(int life) {
         this.hp = Math.max(0, life);
         this.maxHp = this.hp;
+    }
+
+    public void setHp(int hp) {
+        this.hp = Math.max(0, hp);
     }
 
     @Override

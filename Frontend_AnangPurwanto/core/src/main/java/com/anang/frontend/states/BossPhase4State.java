@@ -4,7 +4,10 @@ package com.anang.frontend.states;
 import com.anang.frontend.objects.GameObject;
 import com.anang.frontend.objects.enemies.Boss;
 import com.anang.frontend.objects.items.ItemType;
+import com.anang.frontend.objects.patterns.entityStrategy.EntityMovementPattern;
 import com.anang.frontend.systems.wave.LevelWaveManager;
+import com.anang.frontend.systems.wave.StageClearState;
+import com.anang.frontend.systems.wave.WaveState;
 
 import java.util.List;
 import java.util.function.Supplier;
